@@ -1,0 +1,44 @@
+entity Clinique {
+    nom        String required
+    adresse    String required
+    telephone  String required
+}
+
+entity Medecin {
+    nom        String required
+    prenom     String required
+    specialite String required
+    email      String required
+}
+
+entity Client {
+    nom       String required
+    prenom    String required
+    adresse   String
+    telephone String required
+}
+
+entity Animal {
+    nom           String    required
+    espece        String    required
+    dateNaissance LocalDate
+    poids         Double
+}
+
+entity RendezVous {
+    date  LocalDate required
+    heure String    required
+    motif String
+}
+
+relationship ManyToOne {
+    Medecin{clinique(nom) required}    to Clinique,
+    Animal{client(nom) required}       to Client,
+    RendezVous{animal(nom) required}   to Animal,
+    RendezVous{medecin(nom) required}  to Medecin,
+    RendezVous{clinique(nom) required} to Clinique
+}
+
+paginate * with pagination
+service * with serviceClass
+filter *

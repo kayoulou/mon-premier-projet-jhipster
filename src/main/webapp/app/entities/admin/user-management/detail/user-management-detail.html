@@ -1,0 +1,60 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (userManagement(); as userManagementRef) {
+      <div>
+        <h2 data-cy="userManagementDetailsHeading">
+          <span>Utilisateur</span> [<strong>{{ userManagementRef.login }}</strong
+          >]
+        </h2>
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>Login</span></dt>
+          <dd>
+            <span>{{ userManagementRef.login }}</span>
+            @if (userManagementRef.activated) {
+              <span class="badge bg-success">Activé</span>
+            } @else {
+              <span class="badge bg-danger">Désactivé</span>
+            }
+          </dd>
+
+          <dt><span>Prénom</span></dt>
+          <dd>{{ userManagementRef.firstName }}</dd>
+
+          <dt><span>Nom</span></dt>
+          <dd>{{ userManagementRef.lastName }}</dd>
+
+          <dt><span>Email</span></dt>
+          <dd>{{ userManagementRef.email }}</dd>
+
+          <dt><span>Créé par</span></dt>
+          <dd>{{ userManagementRef.createdBy }}</dd>
+
+          <dt><span>Créé le</span></dt>
+          <dd>{{ userManagementRef.createdDate | date: 'dd/MM/yy HH:mm' }}</dd>
+
+          <dt><span>Modifié par</span></dt>
+          <dd>{{ userManagementRef.lastModifiedBy }}</dd>
+
+          <dt><span>Modifié le</span></dt>
+          <dd>{{ userManagementRef.lastModifiedDate | date: 'dd/MM/yy HH:mm' }}</dd>
+
+          <dt><span>Droits</span></dt>
+          <dd>
+            <ul class="list-unstyled">
+              @for (authority of userManagementRef.authorities; track $index) {
+                <li>
+                  <span class="badge bg-info">{{ authority }}</span>
+                </li>
+              }
+            </ul>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Retour</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>
