@@ -4,8 +4,18 @@ import { UserRouteAccessService } from 'app/core/auth/user-route-access.service'
 import { Authority } from 'app/shared/jhipster/constants';
 
 import { errorRoute } from './layouts/error/error.route';
+import { DashboardComponent } from './dashboard/dashboard.component';
 
 const routes: Routes = [
+  {
+    path: 'dashboard',
+    component: DashboardComponent
+  },
+  {
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full'
+  },
   {
     path: '',
     loadComponent: () => import('./home/home'),

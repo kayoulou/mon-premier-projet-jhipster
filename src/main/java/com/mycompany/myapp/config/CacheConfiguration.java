@@ -44,6 +44,11 @@ public class CacheConfiguration {
             createCache(cm, com.mycompany.myapp.domain.User.class.getName());
             createCache(cm, com.mycompany.myapp.domain.Authority.class.getName());
             createCache(cm, com.mycompany.myapp.domain.User.class.getName() + ".authorities");
+            createCache(cm, com.mycompany.myapp.domain.Clinique.class.getName());
+            createCache(cm, com.mycompany.myapp.domain.Medecin.class.getName());
+            createCache(cm, com.mycompany.myapp.domain.Client.class.getName());
+            createCache(cm, com.mycompany.myapp.domain.Animal.class.getName());
+            createCache(cm, com.mycompany.myapp.domain.RendezVous.class.getName());
             // jhipster-needle-ehcache-add-entry
         };
     }

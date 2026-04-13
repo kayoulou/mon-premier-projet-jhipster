@@ -1,0 +1,193 @@
+<div class="app-shell">
+
+  <!-- ═══════════════════════════════════════════
+       SIDEBAR — navigation latérale
+  ═══════════════════════════════════════════ -->
+  <aside class="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo">
+      <span class="logo-icon">🐾</span>
+      <span class="logo-text">VetCare</span>
+    </div>
+
+    <!-- Menu -->
+    <nav class="sidebar-nav">
+      <button
+        *ngFor="let item of menuItems"
+        class="nav-item"
+        [class.actif]="item.actif"
+        (click)="naviguer(item.route)">
+        <span class="nav-icon">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label }}</span>
+      </button>
+    </nav>
+
+    <!-- Pied de sidebar -->
+    <div class="sidebar-footer">
+      <button class="nav-item" routerLink="/account/settings">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Paramètres</span>
+      </button>
+      <button class="nav-item" routerLink="/logout">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Déconnexion</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- ═══════════════════════════════════════════
+       CONTENU PRINCIPAL
+  ═══════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- En-tête -->
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Tableau de bord</h1>
+        <p class="page-subtitle">{{ dateAujourdhuiFormatee }}</p>
+      </div>
+      <button class="btn-nouveau-rdv" routerLink="/rendez-vous/new">
+        + Nouveau RDV
+      </button>
+    </header>
+
+    <!-- ── CARTES STATISTIQUES ─────────────────── -->
+    <section class="stats-grid">
+
+      <div class="stat-card card-bleu" (click)="naviguer('/clinique')">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <p class="stat-label">Cliniques</p>
+            <p class="stat-number">{{ stats.nbCliniques }}</p>
+          </div>
+          <div class="stat-icon-wrap">🏥</div>
+        </div>
+        <div class="stat-bar"></div>
+      </div>
+
+      <div class="stat-card card-vert" (click)="naviguer('/medecin')">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <p class="stat-label">Médecins</p>
+            <p class="stat-number">{{ stats.nbMedecins }}</p>
+          </div>
+          <div class="stat-icon-wrap">👨‍⚕️</div>
+        </div>
+        <div class="stat-bar"></div>
+      </div>
+
+      <div class="stat-card card-violet" (click)="naviguer('/client')">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <p class="stat-label">Clients</p>
+            <p class="stat-number">{{ stats.nbClients }}</p>
+          </div>
+          <div class="stat-icon-wrap">👤</div>
+        </div>
+        <div class="stat-bar"></div>
+      </div>
+
+      <div class="stat-card card-orange" (click)="naviguer('/animal')">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <p class="stat-label">Animaux</p>
+            <p class="stat-number">{{ stats.nbAnimaux }}</p>
+          </div>
+          <div class="stat-icon-wrap">🐾</div>
+        </div>
+        <div class="stat-bar"></div>
+      </div>
+
+      <div class="stat-card card-rouge" (click)="naviguer('/rendez-vous')">
+        <div class="stat-card-inner">
+          <div class="stat-info">
+            <p class="stat-label">RDV aujourd'hui</p>
+            <p class="stat-number">{{ stats.nbRdvJour }}</p>
+          </div>
+          <div class="stat-icon-wrap">📅</div>
+        </div>
+        <div class="stat-bar"></div>
+      </div>
+
+    </section>
+
+    <!-- ── LIGNE DU BAS : Calendrier + RDV du jour ─ -->
+    <section class="bottom-grid">
+
+      <!-- Calendrier -->
+      <div class="calendrier-card">
+        <div class="calendrier-header">
+          <button class="cal-nav-btn" (click)="moisPrecedent()">‹</button>
+          <h2 class="cal-titre">{{ titreCalendrier }}</h2>
+          <button class="cal-nav-btn" (click)="moisSuivant()">›</button>
+        </div>
+
+        <!-- Noms des jours -->
+        <div class="cal-jours-semaine">
+          <span *ngFor="let j of nomJours">{{ j }}</span>
+        </div>
+
+        <!-- Grille des jours -->
+        <div class="cal-grille">
+          <ng-container *ngFor="let semaine of joursCalendrier">
+            <div
+              *ngFor="let jour of semaine"
+              class="cal-jour"
+              [class.autre-mois]="jour.moisOffset !== 0"
+              [class.aujourdhui]="jour.estAujourdhui"
+              [class.a-rdv]="jour.aRdv">
+              {{ jour.numero }}
+              <span *ngIf="jour.aRdv" class="rdv-dot"></span>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- RDV du jour -->
+      <div class="rdv-card">
+        <div class="rdv-header">
+          <h2 class="rdv-titre">Rendez-vous du jour</h2>
+          <button class="btn-voir-tous" routerLink="/rendez-vous">
+            Voir tous →
+          </button>
+        </div>
+
+        <!-- Chargement -->
+        <div *ngIf="chargement" class="rdv-loading">
+          <div class="spinner"></div>
+          <p>Chargement...</p>
+        </div>
+
+        <!-- Aucun RDV -->
+        <div *ngIf="!chargement && rdvDuJour.length === 0" class="rdv-vide">
+          <span class="rdv-vide-icon">📭</span>
+          <p>Aucun rendez-vous aujourd'hui</p>
+        </div>
+
+        <!-- Liste des RDV -->
+        <div *ngIf="!chargement && rdvDuJour.length > 0" class="rdv-liste">
+          <div *ngFor="let rdv of rdvDuJour" class="rdv-item">
+            <div class="rdv-heure">{{ rdv.heure }}</div>
+            <div class="rdv-details">
+              <p class="rdv-animal">
+                {{ rdv.animal?.nom ?? '—' }}
+                <span class="rdv-espece">{{ rdv.animal?.espece ?? '' }}</span>
+              </p>
+              <p class="rdv-medecin">
+                Dr. {{ rdv.medecin?.nom ?? '—' }} {{ rdv.medecin?.prenom ?? '' }}
+              </p>
+              <p class="rdv-motif" *ngIf="rdv.motif">{{ rdv.motif }}</p>
+            </div>
+            <div class="rdv-clinique">{{ rdv.clinique?.nom ?? '—' }}</div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

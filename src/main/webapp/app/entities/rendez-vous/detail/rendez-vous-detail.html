@@ -1,0 +1,66 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (rendezVous(); as rendezVousRef) {
+      <div>
+        <h2 data-cy="rendezVousDetailsHeading"><span>Rendez Vous</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>ID</span></dt>
+          <dd>
+            <span>{{ rendezVousRef.id }}</span>
+          </dd>
+          <dt><span>Date</span></dt>
+          <dd>
+            <span>{{ rendezVousRef.date | formatMediumDate }}</span>
+          </dd>
+          <dt><span>Heure</span></dt>
+          <dd>
+            <span>{{ rendezVousRef.heure }}</span>
+          </dd>
+          <dt><span>Motif</span></dt>
+          <dd>
+            <span>{{ rendezVousRef.motif }}</span>
+          </dd>
+          <dt><span>Animal</span></dt>
+          <dd>
+            @if (rendezVous()!.animal) {
+              <div>
+                <a [routerLink]="['/animal', rendezVous()!.animal?.id, 'view']">{{ rendezVousRef.animal?.nom }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span>Medecin</span></dt>
+          <dd>
+            @if (rendezVous()!.medecin) {
+              <div>
+                <a [routerLink]="['/medecin', rendezVous()!.medecin?.id, 'view']">{{ rendezVousRef.medecin?.nom }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span>Clinique</span></dt>
+          <dd>
+            @if (rendezVous()!.clinique) {
+              <div>
+                <a [routerLink]="['/clinique', rendezVous()!.clinique?.id, 'view']">{{ rendezVousRef.clinique?.nom }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/rendez-vous', rendezVousRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span>Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

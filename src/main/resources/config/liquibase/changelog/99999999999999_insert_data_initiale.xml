@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ÉTAPE 1 : CLINIQUES
+       Pas de dépendance — on insère en premier
+  ═══════════════════════════════════════════════════════════ -->
+  <changeSet id="99999999999999-1" author="petclinic">
+    <insert tableName="clinique">
+      <column name="id"        valueNumeric="1"/>
+      <column name="nom"       value="Clinique Vétérinaire du Parc"/>
+      <column name="adresse"   value="12 rue des Acacias, Dakar"/>
+      <column name="telephone" value="338201234"/>
+    </insert>
+    <insert tableName="clinique">
+      <column name="id"        valueNumeric="2"/>
+      <column name="nom"       value="Cabinet Vétérinaire Fann"/>
+      <column name="adresse"   value="45 avenue Bourguiba, Dakar"/>
+      <column name="telephone" value="338205678"/>
+    </insert>
+    <insert tableName="clinique">
+      <column name="id"        valueNumeric="3"/>
+      <column name="nom"       value="Clinique Animalia Plateau"/>
+      <column name="adresse"   value="8 rue Moussé Diop, Dakar"/>
+      <column name="telephone" value="338209012"/>
+    </insert>
+  </changeSet>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ÉTAPE 2 : CLIENTS
+       Pas de dépendance — on insère en deuxième
+  ═══════════════════════════════════════════════════════════ -->
+  <changeSet id="99999999999999-2" author="petclinic">
+    <insert tableName="client">
+      <column name="id"        valueNumeric="1"/>
+      <column name="nom"       value="Fall"/>
+      <column name="prenom"    value="Aminata"/>
+      <column name="adresse"   value="23 rue Carnot, Dakar"/>
+      <column name="telephone" value="771234567"/>
+    </insert>
+    <insert tableName="client">
+      <column name="id"        valueNumeric="2"/>
+      <column name="nom"       value="Ba"/>
+      <column name="prenom"    value="Ousmane"/>
+      <column name="adresse"   value="15 avenue Cheikh Anta Diop, Dakar"/>
+      <column name="telephone" value="782345678"/>
+    </insert>
+    <insert tableName="client">
+      <column name="id"        valueNumeric="3"/>
+      <column name="nom"       value="Diop"/>
+      <column name="prenom"    value="Rokhaya"/>
+      <column name="adresse"   value="7 rue de Thiong, Dakar"/>
+      <column name="telephone" value="763456789"/>
+    </insert>
+    <insert tableName="client">
+      <column name="id"        valueNumeric="4"/>
+      <column name="nom"       value="Sène"/>
+      <column name="prenom"    value="Moussa"/>
+      <column name="adresse"   value="33 boulevard de la République, Dakar"/>
+      <column name="telephone" value="774567890"/>
+    </insert>
+    <insert tableName="client">
+      <column name="id"        valueNumeric="5"/>
+      <column name="nom"       value="Ndiaye"/>
+      <column name="prenom"    value="Mariama"/>
+      <column name="adresse"   value="18 rue Vincens, Dakar"/>
+      <column name="telephone" value="765678901"/>
+    </insert>
+  </changeSet>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ÉTAPE 3 : MÉDECINS
+       Dépend de CLINIQUE — clinique_id doit exister
+  ═══════════════════════════════════════════════════════════ -->
+  <changeSet id="99999999999999-3" author="petclinic">
+    <insert tableName="medecin">
+      <column name="id"          valueNumeric="1"/>
+      <column name="nom"         value="Diallo"/>
+      <column name="prenom"      value="Mamadou"/>
+      <column name="specialite"  value="Chirurgie animale"/>
+      <column name="email"       value="m.diallo@petclinic.sn"/>
+      <column name="clinique_id" valueNumeric="1"/>
+    </insert>
+    <insert tableName="medecin">
+      <column name="id"          valueNumeric="2"/>
+      <column name="nom"         value="Ndiaye"/>
+      <column name="prenom"      value="Fatou"/>
+      <column name="specialite"  value="Dermatologie vétérinaire"/>
+      <column name="email"       value="f.ndiaye@petclinic.sn"/>
+      <column name="clinique_id" valueNumeric="1"/>
+    </insert>
+    <insert tableName="medecin">
+      <column name="id"          valueNumeric="3"/>
+      <column name="nom"         value="Sow"/>
+      <column name="prenom"      value="Ibrahima"/>
+      <column name="specialite"  value="Médecine générale"/>
+      <column name="email"       value="i.sow@petclinic.sn"/>
+      <column name="clinique_id" valueNumeric="2"/>
+    </insert>
+    <insert tableName="medecin">
+      <column name="id"          valueNumeric="4"/>
+      <column name="nom"         value="Traoré"/>
+      <column name="prenom"      value="Aïssatou"/>
+      <column name="specialite"  value="Cardiologie vétérinaire"/>
+      <column name="email"       value="a.traore@petclinic.sn"/>
+      <column name="clinique_id" valueNumeric="3"/>
+    </insert>
+  </changeSet>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ÉTAPE 4 : ANIMAUX
+       Dépend de CLIENT — client_id doit exister
+  ═══════════════════════════════════════════════════════════ -->
+  <changeSet id="99999999999999-4" author="petclinic">
+    <insert tableName="animal">
+      <column name="id"             valueNumeric="1"/>
+      <column name="nom"            value="Rex"/>
+      <column name="espece"         value="Chien"/>
+      <column name="date_naissance" valueDate="2021-03-15"/>
+      <column name="poids"          valueNumeric="12.5"/>
+      <column name="client_id"      valueNumeric="1"/>
+    </insert>
+    <insert tableName="animal">
+      <column name="id"             valueNumeric="2"/>
+      <column name="nom"            value="Minou"/>
+      <column name="espece"         value="Chat"/>
+      <column name="date_naissance" valueDate="2020-07-22"/>
+      <column name="poids"          valueNumeric="4.2"/>
+      <column name="client_id"      valueNumeric="1"/>
+    </insert>
+    <insert tableName="animal">
+      <column name="id"             valueNumeric="3"/>
+      <column name="nom"            value="Kira"/>
+      <column name="espece"         value="Chien"/>
+      <column name="date_naissance" valueDate="2019-11-08"/>
+      <column name="poids"          valueNumeric="8.0"/>
+      <column name="client_id"      valueNumeric="2"/>
+    </insert>
+    <insert tableName="animal">
+      <column name="id"             valueNumeric="4"/>
+      <column name="nom"            value="Coco"/>
+      <column name="espece"         value="Perroquet"/>
+      <column name="date_naissance" valueDate="2018-05-30"/>
+      <column name="poids"          valueNumeric="0.5"/>
+      <column name="client_id"      valueNumeric="3"/>
+    </insert>
+    <insert tableName="animal">
+      <column name="id"             valueNumeric="5"/>
+      <column name="nom"            value="Simba"/>
+      <column name="espece"         value="Chat"/>
+      <column name="date_naissance" valueDate="2022-01-10"/>
+      <column name="poids"          valueNumeric="5.1"/>
+      <column name="client_id"      valueNumeric="4"/>
+    </insert>
+    <insert tableName="animal">
+      <column name="id"             valueNumeric="6"/>
+      <column name="nom"            value="Luna"/>
+      <column name="espece"         value="Lapin"/>
+      <column name="date_naissance" valueDate="2023-06-15"/>
+      <column name="poids"          valueNumeric="1.8"/>
+      <column name="client_id"      valueNumeric="5"/>
+    </insert>
+  </changeSet>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       ÉTAPE 5 : RENDEZ-VOUS
+       Dépend de ANIMAL + MEDECIN + CLINIQUE — tout doit exister
+       Les dates sont en 2026 pour rester dans le futur
+  ═══════════════════════════════════════════════════════════ -->
+  <changeSet id="99999999999999-5" author="petclinic">
+    <insert tableName="rendez_vous">
+      <column name="id"          valueNumeric="1"/>
+      <column name="date"        valueDate="2026-04-10"/>
+      <column name="heure"       value="09:00"/>
+      <column name="motif"       value="Vaccination annuelle"/>
+      <column name="animal_id"   valueNumeric="1"/>
+      <column name="medecin_id"  valueNumeric="1"/>
+      <column name="clinique_id" valueNumeric="1"/>
+    </insert>
+    <insert tableName="rendez_vous">
+      <column name="id"          valueNumeric="2"/>
+      <column name="date"        valueDate="2026-04-10"/>
+      <column name="heure"       value="10:30"/>
+      <column name="motif"       value="Consultation générale"/>
+      <column name="animal_id"   valueNumeric="2"/>
+      <column name="medecin_id"  valueNumeric="2"/>
+      <column name="clinique_id" valueNumeric="1"/>
+    </insert>
+    <insert tableName="rendez_vous">
+      <column name="id"          valueNumeric="3"/>
+      <column name="date"        valueDate="2026-04-11"/>
+      <column name="heure"       value="14:00"/>
+      <column name="motif"       value="Contrôle post-opératoire"/>
+      <column name="animal_id"   valueNumeric="3"/>
+      <column name="medecin_id"  valueNumeric="1"/>
+      <column name="clinique_id" valueNumeric="2"/>
+    </insert>
+    <insert tableName="rendez_vous">
+      <column name="id"          valueNumeric="4"/>
+      <column name="date"        valueDate="2026-04-12"/>
+      <column name="heure"       value="11:00"/>
+      <column name="motif"       value="Bilan de santé"/>
+      <column name="animal_id"   valueNumeric="4"/>
+      <column name="medecin_id"  valueNumeric="3"/>
+      <column name="clinique_id" valueNumeric="2"/>
+    </insert>
+    <insert tableName="rendez_vous">
+      <column name="id"          valueNumeric="5"/>
+      <column name="date"        valueDate="2026-04-15"/>
+      <column name="heure"       value="09:30"/>
+      <column name="motif"       value="Stérilisation"/>
+      <column name="animal_id"   valueNumeric="5"/>
+      <column name="medecin_id"  valueNumeric="4"/>
+      <column name="clinique_id" valueNumeric="3"/>
+    </insert>
+    <insert tableName="rendez_vous">
+      <column name="id"          valueNumeric="6"/>
+      <column name="date"        valueDate="2026-04-18"/>
+      <column name="heure"       value="15:00"/>
+      <column name="motif"       value="Vaccination"/>
+      <column name="animal_id"   valueNumeric="6"/>
+      <column name="medecin_id"  valueNumeric="2"/>
+      <column name="clinique_id" valueNumeric="1"/>
+    </insert>
+  </changeSet>
+
+</databaseChangeLog>

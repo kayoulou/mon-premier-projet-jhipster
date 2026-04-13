@@ -1,0 +1,54 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (medecin(); as medecinRef) {
+      <div>
+        <h2 data-cy="medecinDetailsHeading"><span>Medecin</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span>ID</span></dt>
+          <dd>
+            <span>{{ medecinRef.id }}</span>
+          </dd>
+          <dt><span>Nom</span></dt>
+          <dd>
+            <span>{{ medecinRef.nom }}</span>
+          </dd>
+          <dt><span>Prenom</span></dt>
+          <dd>
+            <span>{{ medecinRef.prenom }}</span>
+          </dd>
+          <dt><span>Specialite</span></dt>
+          <dd>
+            <span>{{ medecinRef.specialite }}</span>
+          </dd>
+          <dt><span>Email</span></dt>
+          <dd>
+            <span>{{ medecinRef.email }}</span>
+          </dd>
+          <dt><span>Clinique</span></dt>
+          <dd>
+            @if (medecin()!.clinique) {
+              <div>
+                <a [routerLink]="['/clinique', medecin()!.clinique?.id, 'view']">{{ medecinRef.clinique?.nom }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span>Retour</span>
+        </button>
+
+        <button type="button" [routerLink]="['/medecin', medecinRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span>Editer</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

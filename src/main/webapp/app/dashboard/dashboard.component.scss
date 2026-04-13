@@ -1,0 +1,463 @@
+/* ═══════════════════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@600;700&display=swap');
+
+:host {
+  --sidebar-w:     240px;
+  --sidebar-bg:    #0f1f3d;
+  --sidebar-hover: #1a3160;
+  --sidebar-actif: #2563eb;
+  --accent-bleu:   #2563eb;
+  --accent-vert:   #059669;
+  --accent-violet: #7c3aed;
+  --accent-orange: #ea580c;
+  --accent-rouge:  #dc2626;
+  --bg-page:       #f0f4f8;
+  --card-bg:       #ffffff;
+  --text-primary:  #0f172a;
+  --text-muted:    #64748b;
+  --radius:        14px;
+  --shadow:        0 2px 12px rgba(0,0,0,.08);
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LAYOUT — shell avec sidebar fixe
+═══════════════════════════════════════════════════════ */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+
+/* ═══════════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 100;
+  padding: 0 12px;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 12px 24px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  margin-bottom: 12px;
+}
+.logo-icon { font-size: 24px; }
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .5px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255,255,255,.65);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  transition: background .18s, color .18s;
+}
+.nav-item:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+.nav-item.actif {
+  background: var(--accent-bleu);
+  color: #fff;
+  font-weight: 500;
+}
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-label { flex: 1; }
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 12px 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CONTENU PRINCIPAL
+═══════════════════════════════════════════════════════ */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  padding: 32px 28px;
+  min-height: 100vh;
+}
+
+/* ── En-tête page ───────────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+}
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0;
+  text-transform: capitalize;
+}
+.btn-nouveau-rdv {
+  background: var(--accent-bleu);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity .18s, transform .18s;
+}
+.btn-nouveau-rdv:hover { opacity: .88; transform: translateY(-1px); }
+
+/* ═══════════════════════════════════════════════════════
+   CARTES STATISTIQUES
+═══════════════════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px 18px 0;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+  position: relative;
+}
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.stat-card-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 16px;
+}
+.stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin: 0 0 8px;
+}
+.stat-number {
+  font-family: 'Syne', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1;
+}
+.stat-icon-wrap {
+  font-size: 28px;
+  opacity: .18;
+}
+/* Barre colorée en bas de chaque carte */
+.stat-bar {
+  height: 4px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  margin: 0 -18px;
+}
+
+/* Couleurs par carte */
+.card-bleu   .stat-number { color: var(--accent-bleu);   }
+.card-bleu   .stat-bar    { background: var(--accent-bleu); }
+.card-vert   .stat-number { color: var(--accent-vert);   }
+.card-vert   .stat-bar    { background: var(--accent-vert); }
+.card-violet .stat-number { color: var(--accent-violet); }
+.card-violet .stat-bar    { background: var(--accent-violet); }
+.card-orange .stat-number { color: var(--accent-orange); }
+.card-orange .stat-bar    { background: var(--accent-orange); }
+.card-rouge  .stat-number { color: var(--accent-rouge);  }
+.card-rouge  .stat-bar    { background: var(--accent-rouge); }
+
+/* ═══════════════════════════════════════════════════════
+   LIGNE DU BAS : Calendrier + RDV
+═══════════════════════════════════════════════════════ */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 20px;
+}
+
+/* ── Calendrier ─────────────────────────────────────── */
+.calendrier-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.calendrier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.cal-titre {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+.cal-nav-btn {
+  background: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  width: 32px; height: 32px;
+  font-size: 18px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s, color .15s;
+}
+.cal-nav-btn:hover { background: #f1f5f9; color: var(--text-primary); }
+
+.cal-jours-semaine {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
+}
+.cal-jours-semaine span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  padding: 4px 0;
+}
+
+.cal-grille {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-jour {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  width: 36px;
+  margin: 0 auto;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-primary);
+  cursor: default;
+  transition: background .15s;
+}
+.cal-jour.autre-mois {
+  color: #cbd5e1;
+}
+.cal-jour.a-rdv {
+  font-weight: 600;
+}
+/* Cercle rouge pour aujourd'hui */
+.cal-jour.aujourdhui {
+  background: var(--accent-bleu);
+  color: #fff !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(37,99,235,.4);
+}
+/* Point indicateur de RDV */
+.rdv-dot {
+  position: absolute;
+  bottom: 4px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--accent-orange);
+}
+.cal-jour.aujourdhui .rdv-dot { background: #fff; }
+
+/* ── RDV du jour ─────────────────────────────────────── */
+.rdv-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  overflow-y: auto;
+  max-height: 420px;
+}
+.rdv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.rdv-titre {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+.btn-voir-tous {
+  background: none;
+  border: none;
+  color: var(--accent-bleu);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+.btn-voir-tous:hover { text-decoration: underline; }
+
+/* Loading */
+.rdv-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.spinner {
+  width: 24px; height: 24px;
+  border: 2px solid #e2e8f0;
+  border-top-color: var(--accent-bleu);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Vide */
+.rdv-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 0;
+  color: var(--text-muted);
+}
+.rdv-vide-icon { font-size: 36px; opacity: .4; }
+.rdv-vide p { font-size: 14px; margin: 0; }
+
+/* Liste */
+.rdv-liste { display: flex; flex-direction: column; gap: 10px; }
+
+.rdv-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border-left: 3px solid var(--accent-bleu);
+  transition: background .15s;
+}
+.rdv-item:hover { background: #f1f5f9; }
+
+.rdv-heure {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-bleu);
+  min-width: 48px;
+}
+
+.rdv-details { flex: 1; }
+.rdv-animal {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 2px;
+}
+.rdv-espece {
+  font-size: 11px;
+  background: #eff6ff;
+  color: var(--accent-bleu);
+  padding: 1px 7px;
+  border-radius: 99px;
+  margin-left: 6px;
+  font-weight: 500;
+}
+.rdv-medecin {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0 0 2px;
+}
+.rdv-motif {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+  font-style: italic;
+}
+.rdv-clinique {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: #f1f5f9;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════ */
+@media (max-width: 1200px) {
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .bottom-grid { grid-template-columns: 1fr; }
+  .main-content { padding: 20px 16px; }
+}
+@media (max-width: 700px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .sidebar { width: 60px; }
+  .sidebar { padding: 0 6px; }
+  .nav-label, .logo-text { display: none; }
+  .main-content { margin-left: 60px; }
+}
