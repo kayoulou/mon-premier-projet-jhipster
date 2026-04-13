@@ -25,7 +25,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.PaginationUtil;
 import tech.jhipster.web.util.ResponseUtil;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import tech.jhipster.web.util.PaginationUtil;
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.Client}.
  */
@@ -197,5 +200,23 @@ public class ClientResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Client>> search(
+        @RequestParam String term,
+        @PageableDefault(size = 20) Pageable pageable
+    ) {
+        LOG.debug("REST request to search Clients : {}", term);
+
+        Page<Client> page = clientQueryService.search(term, pageable);
+
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(
+            ServletUriComponentsBuilder.fromCurrentRequest(), page
+        );
+
+        return ResponseEntity.ok()
+            .headers(headers)
+            .body(page.getContent());
     }
 }

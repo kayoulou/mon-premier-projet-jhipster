@@ -19,22 +19,24 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { MedecinDeleteDialog } from '../delete/medecin-delete-dialog';
 import { IMedecin } from '../medecin.model';
 import { MedecinService } from '../service/medecin.service';
+import {SearchComponent} from "../../../shared/search/search.component";
 
 @Component({
   selector: 'jhi-medecin',
   templateUrl: './medecin.html',
-  imports: [
-    RouterLink,
-    FormsModule,
-    FontAwesomeModule,
-    AlertError,
-    Alert,
-    SortDirective,
-    SortByDirective,
-    Filter,
-    NgbPagination,
-    ItemCount,
-  ],
+    imports: [
+        RouterLink,
+        FormsModule,
+        FontAwesomeModule,
+        AlertError,
+        Alert,
+        SortDirective,
+        SortByDirective,
+        Filter,
+        NgbPagination,
+        ItemCount,
+        SearchComponent,
+    ],
 })
 export class Medecin implements OnInit {
   subscription: Subscription | null = null;
@@ -158,6 +160,25 @@ export class Medecin implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
+    });
+  }
+  onSearch(term: string): void {
+    if (!term || term.length < 2) {
+      this.loadAll();
+      return;
+    }
+
+    this.medecinService
+      .query({
+        'nom.contains': term,
+        'email.contains': term,
+      })
+      .subscribe(res => this.medecins.set(res.body ?? []));
+  }
+  loadAll(): void {
+    this.medecinService.query().subscribe({
+      next: res => (this.medecins.set(res.body ?? [])),
+      error: err => console.error(err),
     });
   }
 }

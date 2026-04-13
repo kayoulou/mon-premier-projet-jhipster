@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
 
+import java.util.List;
+
 /**
  * Service for executing complex queries for {@link Client} entities in the database.
  * The main input is a {@link ClientCriteria} which gets converted to {@link Specification},
@@ -76,4 +78,24 @@ public class ClientQueryService extends QueryService<Client> {
         }
         return specification;
     }
-}
+
+    public Page<Client> search(String term, Pageable pageable) {
+        Specification<Client> spec = (root, query, cb) -> {
+            if (term == null || term.isBlank()) {
+                return cb.conjunction();
+            }
+            String likeTerm = "%" + term.toLowerCase() + "%";
+            return cb.or(
+                cb.like(cb.lower(root.get(Client_.nom)), likeTerm),
+                cb.like(cb.lower(root.get(Client_.prenom)), likeTerm),
+                cb.like(cb.lower(root.get(Client_.adresse)), likeTerm),
+                cb.like(cb.lower(root.get(Client_.telephone)), likeTerm)
+            );
+        };
+        return clientRepository.findAll(spec, pageable);
+    }
+
+
+    }
+
+

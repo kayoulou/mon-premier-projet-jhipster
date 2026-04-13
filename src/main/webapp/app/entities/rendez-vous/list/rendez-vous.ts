@@ -20,23 +20,25 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { RendezVousDeleteDialog } from '../delete/rendez-vous-delete-dialog';
 import { IRendezVous } from '../rendez-vous.model';
 import { RendezVousService } from '../service/rendez-vous.service';
+import {SearchComponent} from "../../../shared/search/search.component";
 
 @Component({
   selector: 'jhi-rendez-vous',
   templateUrl: './rendez-vous.html',
-  imports: [
-    RouterLink,
-    FormsModule,
-    FontAwesomeModule,
-    AlertError,
-    Alert,
-    SortDirective,
-    SortByDirective,
-    FormatMediumDatePipe,
-    Filter,
-    NgbPagination,
-    ItemCount,
-  ],
+    imports: [
+        RouterLink,
+        FormsModule,
+        FontAwesomeModule,
+        AlertError,
+        Alert,
+        SortDirective,
+        SortByDirective,
+        FormatMediumDatePipe,
+        Filter,
+        NgbPagination,
+        ItemCount,
+        SearchComponent,
+    ],
 })
 export class RendezVous implements OnInit {
   subscription: Subscription | null = null;
@@ -160,6 +162,25 @@ export class RendezVous implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
+    });
+  }
+  onSearch(term: string): void {
+    if (!term || term.length < 2) {
+      this.loadAll();
+      return;
+    }
+
+    this.rendezVousService
+      .query({
+        'nom.contains': term,
+        'prenom.contains': term,
+      })
+      .subscribe(res => (this.rendezVouses.set(res.body ?? [])))
+  }
+  loadAll(): void {
+    this.rendezVousService.query().subscribe({
+      next: res => (this.rendezVouses.set(res.body ?? [])),
+      error: err => console.error(err),
     });
   }
 }

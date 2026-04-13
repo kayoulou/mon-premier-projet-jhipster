@@ -1,4 +1,5 @@
-import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
+import { HttpClient, HttpResponse, httpResource, HttpParams } from '@angular/common/http';
+
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -87,4 +88,19 @@ export class ClientService extends ClientsService {
     }
     return clientCollection;
   }
+
+  // ✅ Recherche avec pagination — retourne HttpResponse pour lire X-Total-Count
+  search(term: string, page = 0, size = 20): Observable<HttpResponse<IClient[]>> {
+    const params = new HttpParams()
+      .set('term', term)
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sort', 'nom,asc');
+
+    return this.http.get<IClient[]>(`${this.resourceUrl}/search`, {
+      params,
+      observe: 'response'  // ← important pour récupérer les headers
+    });
+  }
+
 }

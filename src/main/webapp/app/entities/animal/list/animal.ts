@@ -20,23 +20,25 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { IAnimal } from '../animal.model';
 import { AnimalDeleteDialog } from '../delete/animal-delete-dialog';
 import { AnimalService } from '../service/animal.service';
+import {SearchComponent} from "../../../shared/search/search.component";
 
 @Component({
   selector: 'jhi-animal',
   templateUrl: './animal.html',
-  imports: [
-    RouterLink,
-    FormsModule,
-    FontAwesomeModule,
-    AlertError,
-    Alert,
-    SortDirective,
-    SortByDirective,
-    FormatMediumDatePipe,
-    Filter,
-    NgbPagination,
-    ItemCount,
-  ],
+    imports: [
+        RouterLink,
+        FormsModule,
+        FontAwesomeModule,
+        AlertError,
+        Alert,
+        SortDirective,
+        SortByDirective,
+        FormatMediumDatePipe,
+        Filter,
+        NgbPagination,
+        ItemCount,
+        SearchComponent,
+    ],
 })
 export class Animal implements OnInit {
   subscription: Subscription | null = null;
@@ -92,7 +94,7 @@ export class Animal implements OnInit {
   }
 
   delete(animal: IAnimal): void {
-    const modalRef = this.modalService.open(AnimalDeleteDialog, { size: 'lg', backdrop: 'static' });
+    const modalRef = this.modalService.open(AnimalDeleteDialog, {size: 'lg', backdrop: 'static'});
     modalRef.componentInstance.animal = animal;
     // unsubscribe not needed because closed completes on modal close
     modalRef.closed
@@ -160,6 +162,27 @@ export class Animal implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
+    });
+  }
+
+  onSearch(term: string): void {
+    if (!term || term.length < 2) {
+      this.loadAll();
+      return;
+    }
+
+    this.animalService
+      .query({
+        'nom.contains': term,
+        'email.contains': term,
+      })
+      .subscribe(res => this.animals.set(res.body ?? []));
+  }
+
+  loadAll(): void {
+    this.animalService.query().subscribe({
+      next: res => (this.animals.set(res.body ?? [])),
+      error: err => console.error(err),
     });
   }
 }

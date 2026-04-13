@@ -19,22 +19,24 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { IClinique } from '../clinique.model';
 import { CliniqueDeleteDialog } from '../delete/clinique-delete-dialog';
 import { CliniqueService } from '../service/clinique.service';
+import {SearchComponent} from "../../../shared/search/search.component";
 
 @Component({
   selector: 'jhi-clinique',
   templateUrl: './clinique.html',
-  imports: [
-    RouterLink,
-    FormsModule,
-    FontAwesomeModule,
-    AlertError,
-    Alert,
-    SortDirective,
-    SortByDirective,
-    Filter,
-    NgbPagination,
-    ItemCount,
-  ],
+    imports: [
+        RouterLink,
+        FormsModule,
+        FontAwesomeModule,
+        AlertError,
+        Alert,
+        SortDirective,
+        SortByDirective,
+        Filter,
+        NgbPagination,
+        ItemCount,
+        SearchComponent,
+    ],
 })
 export class Clinique implements OnInit {
   subscription: Subscription | null = null;
@@ -157,6 +159,26 @@ export class Clinique implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
+    });
+  }
+
+  onSearch(term: string): void {
+    if (!term || term.length < 2) {
+      this.loadAll();
+      return;
+    }
+
+    this.cliniqueService
+      .query({
+        'nom.contains': term,
+        'email.contains': term,
+      })
+      .subscribe(res => this.cliniques.set(res.body ?? []));
+  }
+  loadAll(): void {
+    this.cliniqueService.query().subscribe({
+      next: res => (this.cliniques.set(res.body ?? [])),
+      error: err => console.error(err),
     });
   }
 }

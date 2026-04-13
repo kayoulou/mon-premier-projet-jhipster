@@ -1,5 +1,5 @@
 import { HttpHeaders } from '@angular/common/http';
-import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import {Component, OnInit, effect, inject, signal, untracked, WritableSignal} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
@@ -7,7 +7,7 @@ import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/rou
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { Subscription, combineLatest, filter, tap } from 'rxjs';
+import {Subscription, combineLatest, filter, tap, Subject} from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEM_DELETED_EVENT, SORT } from 'app/config/navigation.constants';
 import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
@@ -16,12 +16,15 @@ import { AlertError } from 'app/shared/alert/alert-error';
 import { Filter, FilterOptions, IFilterOption, IFilterOptions } from 'app/shared/filter';
 import { ItemCount } from 'app/shared/pagination';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
-import { IClient } from '../client.model';
 import { ClientDeleteDialog } from '../delete/client-delete-dialog';
 import { ClientService } from '../service/client.service';
+import {SearchComponent} from "../../../shared/search/search.component";
+import { IClient } from '../client.model';
+
 
 @Component({
   selector: 'jhi-client',
+  standalone: true,
   templateUrl: './client.html',
   imports: [
     RouterLink,
@@ -34,11 +37,17 @@ import { ClientService } from '../service/client.service';
     Filter,
     NgbPagination,
     ItemCount,
+    SearchComponent,
   ],
 })
 export class Client implements OnInit {
+  clients = signal<IClient[]>([]);
+  chargement  = signal(true);
+  termRecherche = '';
+  private recherche$ = new Subject<string>();
+
+
   subscription: Subscription | null = null;
-  readonly clients = signal<IClient[]>([]);
 
   sortState = sortStateSignal({});
   filters: IFilterOptions = new FilterOptions();
@@ -157,6 +166,29 @@ export class Client implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
+    });
+  }
+  onSearch(term: string): void {
+    console.log('SEARCH:', term);
+
+    if (!term || term.length < 2) {
+      this.load(); // Recharge la liste complète via httpResource
+      return;
+    }
+
+    this.clientService.search(term).subscribe({
+      next: res => {
+        // On met à jour manuellement le signal que ton HTML boucle (@for client of clients())
+        this.clients.set(res.body ?? []);
+
+        // On met à jour le total pour la pagination
+        const total = res.body?.length ?? 0;
+        this.totalItems.set(total);
+      },
+      error: err => {
+        console.error('Erreur API:', err);
+        // Ici tu verras enfin le vrai message d'erreur si ça persiste
+      },
     });
   }
 }

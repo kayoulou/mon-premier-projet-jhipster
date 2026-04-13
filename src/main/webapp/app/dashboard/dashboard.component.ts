@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule }      from '@angular/common';
+import { CommonModule }       from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { DashboardService, DashboardStats, RendezVousJour } from './dashboard.service';
 
 interface JourCalendrier {
-  numero: number;        // 1..31
-  moisOffset: number;    // -1 = mois précédent, 0 = actuel, 1 = suivant
-  aRdv: boolean;         // true si ce jour a au moins un RDV
+  numero:       number;
+  moisOffset:   number;   // -1 = mois précédent, 0 = actuel, 1 = suivant
   estAujourdhui: boolean;
+  estPasse:     boolean;  // true si le jour est strictement avant aujourd'hui
 }
 
 @Component({
@@ -15,89 +15,81 @@ interface JourCalendrier {
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss'
+  styleUrl:    './dashboard.component.scss'
 })
 export class DashboardComponent implements OnInit {
 
-  // ── Stats des cartes ─────────────────────────────
+  // ── Statistiques ─────────────────────────────────
   stats: DashboardStats = {
-    nbCliniques: 0,
-    nbMedecins:  0,
-    nbClients:   0,
-    nbAnimaux:   0,
-    nbRdvJour:   0,
+    nbCliniques: 0, nbMedecins: 0,
+    nbClients: 0,   nbAnimaux: 0, nbRdvJour: 0
   };
+  chargementStats = true;
 
   // ── RDV du jour ──────────────────────────────────
-  rdvDuJour: RendezVousJour[] = [];
-  chargement = true;
-  erreur = false;
+  rdvDuJour:      RendezVousJour[] = [];
+  chargementRdv   = true;
 
   // ── Calendrier ───────────────────────────────────
-  dateActuelle   = new Date();          // date d'aujourd'hui
-  moisAffiche    = new Date();          // mois affiché dans le calendrier
-  joursCalendrier: JourCalendrier[][] = []; // tableau de semaines
+  readonly aujourd = new Date();
+  moisAffiche      = new Date();
+  joursCalendrier: JourCalendrier[][] = [];
 
-  // Noms des jours et mois en français
-  readonly nomJours  = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-  readonly nomMois   = [
+  readonly nomJours = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  readonly nomMois  = [
     'Janvier','Février','Mars','Avril','Mai','Juin',
     'Juillet','Août','Septembre','Octobre','Novembre','Décembre'
   ];
 
   // ── Menu latéral ─────────────────────────────────
   readonly menuItems = [
-    { label: 'Dashboard',    icon: '⊞',  route: '/dashboard',   actif: true  },
-    { label: 'Cliniques',    icon: '🏥', route: '/clinique',    actif: false },
-    { label: 'Médecins',     icon: '👨‍⚕️', route: '/medecin',    actif: false },
-    { label: 'Clients',      icon: '👤', route: '/client',      actif: false },
-    { label: 'Animaux',      icon: '🐾', route: '/animal',      actif: false },
-    { label: 'Rendez-vous',  icon: '📅', route: '/rendez-vous', actif: false },
+    { label: 'Dashboard',   icon: '⊞',  route: '/dashboard'  },
+    { label: 'Cliniques',   icon: '🏥', route: '/clinique'   },
+    { label: 'Médecins',    icon: '🩺', route: '/medecin'    },
+    { label: 'Clients',     icon: '👤', route: '/client'     },
+    { label: 'Animaux',     icon: '🐾', route: '/animal'     },
+    { label: 'Rendez-vous', icon: '📅', route: '/rendez-vous'},
   ];
 
   constructor(
     private dashboardService: DashboardService,
-    private router: Router
+    public router: Router
   ) {}
 
   ngOnInit(): void {
     this.construireCalendrier();
-    this.chargerDonnees();
+    this.chargerStats();
+    this.chargerRdvDuJour();
   }
 
-  // ── Charge stats + RDV du jour ───────────────────
-  chargerDonnees(): void {
-    this.chargement = true;
-    this.erreur = false;
-
-    // Stats (compteurs des cartes)
+  // ── Charge les compteurs ─────────────────────────
+  chargerStats(): void {
+    this.chargementStats = true;
     this.dashboardService.getStats().subscribe({
-      next:  (stats) => { this.stats = stats; },
-      error: (err)   => { console.error('Erreur stats', err); this.erreur = true; }
+      next:  s => { this.stats = s; this.chargementStats = false; },
+      error: e => { console.error(e); this.chargementStats = false; }
     });
+  }
 
-    // RDV du jour (tableau en bas)
+  // ── Charge les RDV du jour ───────────────────────
+  chargerRdvDuJour(): void {
+    this.chargementRdv = true;
     this.dashboardService.getRdvDuJour().subscribe({
-      next:  (rdvs) => { this.rdvDuJour = rdvs; this.chargement = false; },
-      error: (err)  => { console.error('Erreur RDV', err); this.chargement = false; }
+      next:  rdvs => { this.rdvDuJour = rdvs; this.chargementRdv = false; },
+      error: e    => { console.error(e);       this.chargementRdv = false; }
     });
   }
 
   // ── Navigation calendrier ────────────────────────
   moisPrecedent(): void {
     this.moisAffiche = new Date(
-      this.moisAffiche.getFullYear(),
-      this.moisAffiche.getMonth() - 1,
-      1
+      this.moisAffiche.getFullYear(), this.moisAffiche.getMonth() - 1, 1
     );
     this.construireCalendrier();
   }
-
   moisSuivant(): void {
     this.moisAffiche = new Date(
-      this.moisAffiche.getFullYear(),
-      this.moisAffiche.getMonth() + 1,
-      1
+      this.moisAffiche.getFullYear(), this.moisAffiche.getMonth() + 1, 1
     );
     this.construireCalendrier();
   }
@@ -105,72 +97,72 @@ export class DashboardComponent implements OnInit {
   // ── Construit la grille du calendrier ────────────
   construireCalendrier(): void {
     const annee = this.moisAffiche.getFullYear();
-    const mois  = this.moisAffiche.getMonth();       // 0-11
+    const mois  = this.moisAffiche.getMonth();
+    const auj   = this.aujourd;
 
-    // 1er jour du mois (0=Dim, 1=Lun... → on convertit pour commencer Lundi)
-    const premierJour = new Date(annee, mois, 1);
-    let jourSemaine = premierJour.getDay(); // 0=Dim
-    jourSemaine = jourSemaine === 0 ? 6 : jourSemaine - 1; // 0=Lun..6=Dim
+    // Minuit aujourd'hui pour comparer sans heure
+    const aujMinuit = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate());
 
-    const nbJoursMois = new Date(annee, mois + 1, 0).getDate();
-    const nbJoursMoisPrecedent = new Date(annee, mois, 0).getDate();
+    const premierJour  = new Date(annee, mois, 1);
+    let   jourSemaine  = premierJour.getDay();
+    jourSemaine = jourSemaine === 0 ? 6 : jourSemaine - 1; // lundi = 0
 
-    const aujourd = this.dateActuelle;
+    const nbJoursMois      = new Date(annee, mois + 1, 0).getDate();
+    const nbJoursMoisPrec  = new Date(annee, mois, 0).getDate();
+
     const jours: JourCalendrier[] = [];
 
-    // Jours du mois précédent pour remplir la 1ère semaine
+    // Mois précédent
     for (let i = jourSemaine - 1; i >= 0; i--) {
+      const d = new Date(annee, mois - 1, nbJoursMoisPrec - i);
       jours.push({
-        numero: nbJoursMoisPrecedent - i,
+        numero: nbJoursMoisPrec - i,
         moisOffset: -1,
-        aRdv: false,
-        estAujourdhui: false
+        estAujourdhui: false,
+        estPasse: d < aujMinuit
       });
     }
 
-    // Jours du mois actuel
+    // Mois actuel
     for (let d = 1; d <= nbJoursMois; d++) {
-      const estAujourdhui =
-        d === aujourd.getDate() &&
-        mois  === aujourd.getMonth() &&
-        annee === aujourd.getFullYear();
-
+      const date = new Date(annee, mois, d);
       jours.push({
         numero: d,
         moisOffset: 0,
-        aRdv: false,
-        estAujourdhui
+        estAujourdhui:
+          d === auj.getDate() &&
+          mois  === auj.getMonth() &&
+          annee === auj.getFullYear(),
+        estPasse: date < aujMinuit
       });
     }
 
-    // Jours du mois suivant pour compléter la dernière semaine
+    // Mois suivant
     const reste = 7 - (jours.length % 7);
     if (reste < 7) {
       for (let d = 1; d <= reste; d++) {
-        jours.push({ numero: d, moisOffset: 1, aRdv: false, estAujourdhui: false });
+        const date = new Date(annee, mois + 1, d);
+        jours.push({ numero: d, moisOffset: 1, estAujourdhui: false, estPasse: date < aujMinuit });
       }
     }
 
-    // Découpe en semaines de 7 jours
+    // Découpe en semaines
     this.joursCalendrier = [];
     for (let i = 0; i < jours.length; i += 7) {
       this.joursCalendrier.push(jours.slice(i, i + 7));
     }
   }
 
-  // ── Getters pratiques ────────────────────────────
+  // ── Getters ──────────────────────────────────────
   get titreCalendrier(): string {
     return `${this.nomMois[this.moisAffiche.getMonth()]} ${this.moisAffiche.getFullYear()}`;
   }
 
   get dateAujourdhuiFormatee(): string {
-    return `${this.nomJours[(this.dateActuelle.getDay() + 6) % 7]}
-            ${this.dateActuelle.getDate()}
-            ${this.nomMois[this.dateActuelle.getMonth()]}
-            ${this.dateActuelle.getFullYear()}`;
+    const j = this.aujourd;
+    return `${this.nomJours[(j.getDay() + 6) % 7]} ${j.getDate()} ${this.nomMois[j.getMonth()]} ${j.getFullYear()}`;
   }
 
-  // ── Navigation vers une entité ───────────────────
   naviguer(route: string): void {
     this.router.navigate([route]);
   }
