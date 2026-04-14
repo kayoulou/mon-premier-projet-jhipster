@@ -16,8 +16,10 @@ import tech.jhipster.service.QueryService;
 import java.util.List;
 
 /**
- * Service for executing complex queries for {@link Client} entities in the database.
- * The main input is a {@link ClientCriteria} which gets converted to {@link Specification},
+ * Service for executing complex queries for {@link Client} entities in the
+ * database.
+ * The main input is a {@link ClientCriteria} which gets converted to
+ * {@link Specification},
  * in a way that all the filters must apply.
  * It returns a {@link Page} of {@link Client} which fulfills the criteria.
  */
@@ -34,9 +36,12 @@ public class ClientQueryService extends QueryService<Client> {
     }
 
     /**
-     * Return a {@link Page} of {@link Client} which matches the criteria from the database.
-     * @param criteria The object which holds all the filters, which the entities should match.
-     * @param page The page, which should be returned.
+     * Return a {@link Page} of {@link Client} which matches the criteria from the
+     * database.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
+     * @param page     The page, which should be returned.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
@@ -48,7 +53,9 @@ public class ClientQueryService extends QueryService<Client> {
 
     /**
      * Return the number of matching entities in the database.
-     * @param criteria The object which holds all the filters, which the entities should match.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
@@ -60,7 +67,9 @@ public class ClientQueryService extends QueryService<Client> {
 
     /**
      * Function to convert {@link ClientCriteria} to a {@link Specification}
-     * @param criteria The object which holds all the filters, which the entities should match.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
      * @return the matching {@link Specification} of the entity.
      */
     protected Specification<Client> createSpecification(ClientCriteria criteria) {
@@ -68,34 +77,25 @@ public class ClientQueryService extends QueryService<Client> {
         if (criteria != null) {
             // This has to be called first, because the distinct method returns null
             specification = Specification.allOf(
-                Boolean.TRUE.equals(criteria.getDistinct()) ? distinct(criteria.getDistinct()) : Specification.unrestricted(),
-                buildRangeSpecification(criteria.getId(), Client_.id),
-                buildStringSpecification(criteria.getNom(), Client_.nom),
-                buildStringSpecification(criteria.getPrenom(), Client_.prenom),
-                buildStringSpecification(criteria.getAdresse(), Client_.adresse),
-                buildStringSpecification(criteria.getTelephone(), Client_.telephone)
-            );
+                    Boolean.TRUE.equals(criteria.getDistinct()) ? distinct(criteria.getDistinct())
+                            : Specification.unrestricted(),
+                    buildRangeSpecification(criteria.getId(), Client_.id),
+                    buildStringSpecification(criteria.getNom(), Client_.nom),
+                    buildStringSpecification(criteria.getPrenom(), Client_.prenom),
+                    buildStringSpecification(criteria.getAdresse(), Client_.adresse),
+                    buildStringSpecification(criteria.getTelephone(), Client_.telephone));
+
+            // Recherche globale sur tous les champs texte (Criteria Pattern)
+            if (criteria.getQuery() != null) {
+                specification = specification.and(
+                    Specification.where(buildStringSpecification(criteria.getQuery(), Client_.nom))
+                        .or(buildStringSpecification(criteria.getQuery(), Client_.prenom))
+                        .or(buildStringSpecification(criteria.getQuery(), Client_.adresse))
+                        .or(buildStringSpecification(criteria.getQuery(), Client_.telephone))
+                );
+            }
         }
         return specification;
     }
 
-    public Page<Client> search(String term, Pageable pageable) {
-        Specification<Client> spec = (root, query, cb) -> {
-            if (term == null || term.isBlank()) {
-                return cb.conjunction();
-            }
-            String likeTerm = "%" + term.toLowerCase() + "%";
-            return cb.or(
-                cb.like(cb.lower(root.get(Client_.nom)), likeTerm),
-                cb.like(cb.lower(root.get(Client_.prenom)), likeTerm),
-                cb.like(cb.lower(root.get(Client_.adresse)), likeTerm),
-                cb.like(cb.lower(root.get(Client_.telephone)), likeTerm)
-            );
-        };
-        return clientRepository.findAll(spec, pageable);
-    }
-
-
-    }
-
-
+}

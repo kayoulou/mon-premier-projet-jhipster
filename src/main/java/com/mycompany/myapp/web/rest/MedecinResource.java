@@ -46,7 +46,8 @@ public class MedecinResource {
 
     private final MedecinQueryService medecinQueryService;
 
-    public MedecinResource(MedecinService medecinService, MedecinRepository medecinRepository, MedecinQueryService medecinQueryService) {
+    public MedecinResource(MedecinService medecinService, MedecinRepository medecinRepository,
+            MedecinQueryService medecinQueryService) {
         this.medecinService = medecinService;
         this.medecinRepository = medecinRepository;
         this.medecinQueryService = medecinQueryService;
@@ -56,7 +57,9 @@ public class MedecinResource {
      * {@code POST  /medecins} : Create a new medecin.
      *
      * @param medecin the medecin to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new medecin, or with status {@code 400 (Bad Request)} if the medecin has already an ID.
+     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with
+     *         body the new medecin, or with status {@code 400 (Bad Request)} if the
+     *         medecin has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
@@ -67,25 +70,27 @@ public class MedecinResource {
         }
         medecin = medecinService.save(medecin);
         return ResponseEntity.created(new URI("/api/medecins/" + medecin.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, medecin.getId().toString()))
-            .body(medecin);
+                .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME,
+                        medecin.getId().toString()))
+                .body(medecin);
     }
 
     /**
      * {@code PUT  /medecins/:id} : Updates an existing medecin.
      *
-     * @param id the id of the medecin to save.
+     * @param id      the id of the medecin to save.
      * @param medecin the medecin to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated medecin,
-     * or with status {@code 400 (Bad Request)} if the medecin is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the medecin couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the updated medecin,
+     *         or with status {@code 400 (Bad Request)} if the medecin is not valid,
+     *         or with status {@code 500 (Internal Server Error)} if the medecin
+     *         couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
     public ResponseEntity<Medecin> updateMedecin(
-        @PathVariable(value = "id", required = false) final Long id,
-        @Valid @RequestBody Medecin medecin
-    ) throws URISyntaxException {
+            @PathVariable(value = "id", required = false) final Long id,
+            @Valid @RequestBody Medecin medecin) throws URISyntaxException {
         LOG.debug("REST request to update Medecin : {}, {}", id, medecin);
         if (medecin.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -100,26 +105,29 @@ public class MedecinResource {
 
         medecin = medecinService.update(medecin);
         return ResponseEntity.ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, medecin.getId().toString()))
-            .body(medecin);
+                .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME,
+                        medecin.getId().toString()))
+                .body(medecin);
     }
 
     /**
-     * {@code PATCH  /medecins/:id} : Partial updates given fields of an existing medecin, field will ignore if it is null
+     * {@code PATCH  /medecins/:id} : Partial updates given fields of an existing
+     * medecin, field will ignore if it is null
      *
-     * @param id the id of the medecin to save.
+     * @param id      the id of the medecin to save.
      * @param medecin the medecin to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated medecin,
-     * or with status {@code 400 (Bad Request)} if the medecin is not valid,
-     * or with status {@code 404 (Not Found)} if the medecin is not found,
-     * or with status {@code 500 (Internal Server Error)} if the medecin couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the updated medecin,
+     *         or with status {@code 400 (Bad Request)} if the medecin is not valid,
+     *         or with status {@code 404 (Not Found)} if the medecin is not found,
+     *         or with status {@code 500 (Internal Server Error)} if the medecin
+     *         couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<Medecin> partialUpdateMedecin(
-        @PathVariable(value = "id", required = false) final Long id,
-        @NotNull @RequestBody Medecin medecin
-    ) throws URISyntaxException {
+            @PathVariable(value = "id", required = false) final Long id,
+            @NotNull @RequestBody Medecin medecin) throws URISyntaxException {
         LOG.debug("REST request to partial update Medecin partially : {}, {}", id, medecin);
         if (medecin.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -135,9 +143,8 @@ public class MedecinResource {
         Optional<Medecin> result = medecinService.partialUpdate(medecin);
 
         return ResponseUtil.wrapOrNotFound(
-            result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, medecin.getId().toString())
-        );
+                result,
+                HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, medecin.getId().toString()));
     }
 
     /**
@@ -145,17 +152,18 @@ public class MedecinResource {
      *
      * @param pageable the pagination information.
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Medecins in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list
+     *         of Medecins in body.
      */
     @GetMapping("")
     public ResponseEntity<List<Medecin>> getAllMedecins(
-        MedecinCriteria criteria,
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable
-    ) {
+            MedecinCriteria criteria,
+            @org.springdoc.core.annotations.ParameterObject Pageable pageable) {
         LOG.debug("REST request to get Medecins by criteria: {}", criteria);
 
         Page<Medecin> page = medecinQueryService.findByCriteria(criteria, pageable);
-        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        HttpHeaders headers = PaginationUtil
+                .generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
@@ -163,7 +171,8 @@ public class MedecinResource {
      * {@code GET  /medecins/count} : count all the medecins.
      *
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count
+     *         in body.
      */
     @GetMapping("/count")
     public ResponseEntity<Long> countMedecins(MedecinCriteria criteria) {
@@ -175,7 +184,8 @@ public class MedecinResource {
      * {@code GET  /medecins/:id} : get the "id" medecin.
      *
      * @param id the id of the medecin to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the medecin, or with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the medecin, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
     public ResponseEntity<Medecin> getMedecin(@PathVariable("id") Long id) {
@@ -195,7 +205,8 @@ public class MedecinResource {
         LOG.debug("REST request to delete Medecin : {}", id);
         medecinService.delete(id);
         return ResponseEntity.noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
-            .build();
+                .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
+                .build();
     }
+
 }

@@ -26,6 +26,7 @@
               ngbDatepicker
               #dateDp="ngbDatepicker"
               formControlName="date"
+              [minDate]="minDate"
             />
             <button type="button" class="btn btn-secondary" (click)="dateDp.toggle()"><fa-icon icon="calendar-alt" /></button>
           </div>
@@ -33,6 +34,9 @@
             <div>
               @if (editForm.get('date')?.errors?.required) {
                 <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+              @if (editForm.get('date')?.errors?.dateInPast) {
+                <small class="form-text text-danger">Un rendez-vous ne peut pas être dans le passé.</small>
               }
             </div>
           }
@@ -46,6 +50,9 @@
             <div>
               @if (editForm.get('heure')?.errors?.required) {
                 <small class="form-text text-danger">Ce champ est obligatoire.</small>
+              }
+              @if (editForm.get('heure')?.errors?.timeInPast) {
+                <small class="form-text text-danger">L'heure du rendez-vous est déjà passée.</small>
               }
             </div>
           }

@@ -1,4 +1,4 @@
-import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams, HttpResponse, httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -87,4 +87,5 @@ export class MedecinService extends MedecinsService {
     }
     return medecinCollection;
   }
+
 }

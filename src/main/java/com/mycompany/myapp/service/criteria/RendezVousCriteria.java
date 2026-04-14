@@ -38,6 +38,8 @@ public class RendezVousCriteria implements Serializable, Criteria {
 
     private LongFilter cliniqueId;
 
+    private StringFilter query;
+
     private Boolean distinct;
 
     public RendezVousCriteria() {}
@@ -50,6 +52,7 @@ public class RendezVousCriteria implements Serializable, Criteria {
         this.animalId = other.optionalAnimalId().map(LongFilter::copy).orElse(null);
         this.medecinId = other.optionalMedecinId().map(LongFilter::copy).orElse(null);
         this.cliniqueId = other.optionalCliniqueId().map(LongFilter::copy).orElse(null);
+        this.query = other.optionalQuery().map(StringFilter::copy).orElse(null);
         this.distinct = other.distinct;
     }
 
@@ -191,6 +194,25 @@ public class RendezVousCriteria implements Serializable, Criteria {
         this.cliniqueId = cliniqueId;
     }
 
+    public StringFilter getQuery() {
+        return query;
+    }
+
+    public Optional<StringFilter> optionalQuery() {
+        return Optional.ofNullable(query);
+    }
+
+    public StringFilter query() {
+        if (query == null) {
+            setQuery(new StringFilter());
+        }
+        return query;
+    }
+
+    public void setQuery(StringFilter query) {
+        this.query = query;
+    }
+
     public Boolean getDistinct() {
         return distinct;
     }
@@ -227,13 +249,14 @@ public class RendezVousCriteria implements Serializable, Criteria {
             Objects.equals(animalId, that.animalId) &&
             Objects.equals(medecinId, that.medecinId) &&
             Objects.equals(cliniqueId, that.cliniqueId) &&
+            Objects.equals(query, that.query) &&
             Objects.equals(distinct, that.distinct)
         );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, date, heure, motif, animalId, medecinId, cliniqueId, distinct);
+        return Objects.hash(id, date, heure, motif, animalId, medecinId, cliniqueId, query, distinct);
     }
 
     // prettier-ignore
@@ -247,6 +270,7 @@ public class RendezVousCriteria implements Serializable, Criteria {
             optionalAnimalId().map(f -> "animalId=" + f + ", ").orElse("") +
             optionalMedecinId().map(f -> "medecinId=" + f + ", ").orElse("") +
             optionalCliniqueId().map(f -> "cliniqueId=" + f + ", ").orElse("") +
+            optionalQuery().map(f -> "query=" + f + ", ").orElse("") +
             optionalDistinct().map(f -> "distinct=" + f + ", ").orElse("") +
         "}";
     }

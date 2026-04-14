@@ -28,6 +28,7 @@ import { RendezVousFormGroup, RendezVousFormService } from './rendez-vous-form.s
 export class RendezVousUpdate implements OnInit {
   readonly isSaving = signal(false);
   rendezVous: IRendezVous | null = null;
+  minDate = { year: new Date().getFullYear(), month: new Date().getMonth() + 1, day: new Date().getDate() };
 
   animalsSharedCollection = signal<IAnimal[]>([]);
   medecinsSharedCollection = signal<IMedecin[]>([]);

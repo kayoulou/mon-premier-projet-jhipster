@@ -1,4 +1,4 @@
-import { HttpHeaders } from '@angular/common/http';
+import { HttpResponse, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -19,24 +19,23 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { MedecinDeleteDialog } from '../delete/medecin-delete-dialog';
 import { IMedecin } from '../medecin.model';
 import { MedecinService } from '../service/medecin.service';
-import {SearchComponent} from "../../../shared/search/search.component";
 
 @Component({
   selector: 'jhi-medecin',
+  standalone: true,
   templateUrl: './medecin.html',
-    imports: [
-        RouterLink,
-        FormsModule,
-        FontAwesomeModule,
-        AlertError,
-        Alert,
-        SortDirective,
-        SortByDirective,
-        Filter,
-        NgbPagination,
-        ItemCount,
-        SearchComponent,
-    ],
+  imports: [
+    RouterLink,
+    FormsModule,
+    FontAwesomeModule,
+    AlertError,
+    Alert,
+    SortDirective,
+    SortByDirective,
+    Filter,
+    NgbPagination,
+    ItemCount,
+  ],
 })
 export class Medecin implements OnInit {
   subscription: Subscription | null = null;
@@ -48,11 +47,10 @@ export class Medecin implements OnInit {
   readonly itemsPerPage = signal(ITEMS_PER_PAGE);
   readonly totalItems = signal(0);
   readonly page = signal(1);
+  readonly isLoading = signal(false);
 
   readonly router = inject(Router);
   protected readonly medecinService = inject(MedecinService);
-  // eslint-disable-next-line @typescript-eslint/member-ordering
-  readonly isLoading = this.medecinService.medecinsResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
@@ -60,20 +58,23 @@ export class Medecin implements OnInit {
 
   constructor() {
     effect(() => {
-      const headers = this.medecinService.medecinsResource.headers();
-      if (headers) {
-        this.fillComponentAttributesFromResponseHeader(headers);
+      const data = this.medecinService.medecins();
+      if (data) {
+        untracked(() => this.medecins.set(data));
       }
     });
+
     effect(() => {
-      this.medecins.set(this.fillComponentAttributesFromResponseBody([...this.medecinService.medecins()]));
+      const headers = this.medecinService.medecinsResource.headers();
+      if (headers) {
+        untracked(() => this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER))));
+      }
     });
 
     effect(() => {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
         untracked(() => {
-          // Only watch for filter changes. Other signals should be ignored.
           this.handleNavigation(1, this.sortState(), filterOptions);
         });
       }
@@ -94,13 +95,19 @@ export class Medecin implements OnInit {
   delete(medecin: IMedecin): void {
     const modalRef = this.modalService.open(MedecinDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.medecin = medecin;
-    // unsubscribe not needed because closed completes on modal close
     modalRef.closed
       .pipe(
         filter(reason => reason === ITEM_DELETED_EVENT),
         tap(() => this.load()),
       )
       .subscribe();
+  }
+
+  filterByQuery(query: string): void {
+    this.filters.clear();
+    if (query && query.trim()) {
+      this.filters.addFilter('query.contains', query.trim());
+    }
   }
 
   load(): void {
@@ -122,18 +129,9 @@ export class Medecin implements OnInit {
     this.filters.initializeFromParams(params);
   }
 
-  protected fillComponentAttributesFromResponseBody(data: IMedecin[]): IMedecin[] {
-    return data;
-  }
-
-  protected fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
-    this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
-  }
-
   protected queryBackend(): void {
-    const pageToLoad: number = this.page();
     const queryObject: any = {
-      page: pageToLoad - 1,
+      page: this.page() - 1,
       size: this.itemsPerPage(),
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
@@ -160,25 +158,6 @@ export class Medecin implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
-    });
-  }
-  onSearch(term: string): void {
-    if (!term || term.length < 2) {
-      this.loadAll();
-      return;
-    }
-
-    this.medecinService
-      .query({
-        'nom.contains': term,
-        'email.contains': term,
-      })
-      .subscribe(res => this.medecins.set(res.body ?? []));
-  }
-  loadAll(): void {
-    this.medecinService.query().subscribe({
-      next: res => (this.medecins.set(res.body ?? [])),
-      error: err => console.error(err),
     });
   }
 }

@@ -47,10 +47,9 @@ public class RendezVousResource {
     private final RendezVousQueryService rendezVousQueryService;
 
     public RendezVousResource(
-        RendezVousService rendezVousService,
-        RendezVousRepository rendezVousRepository,
-        RendezVousQueryService rendezVousQueryService
-    ) {
+            RendezVousService rendezVousService,
+            RendezVousRepository rendezVousRepository,
+            RendezVousQueryService rendezVousQueryService) {
         this.rendezVousService = rendezVousService;
         this.rendezVousRepository = rendezVousRepository;
         this.rendezVousQueryService = rendezVousQueryService;
@@ -60,36 +59,58 @@ public class RendezVousResource {
      * {@code POST  /rendez-vous} : Create a new rendezVous.
      *
      * @param rendezVous the rendezVous to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new rendezVous, or with status {@code 400 (Bad Request)} if the rendezVous has already an ID.
+     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with
+     *         body the new rendezVous, or with status {@code 400 (Bad Request)} if
+     *         the rendezVous has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    public ResponseEntity<RendezVous> createRendezVous(@Valid @RequestBody RendezVous rendezVous) throws URISyntaxException {
+    public ResponseEntity<RendezVous> createRendezVous(@Valid @RequestBody RendezVous rendezVous)
+            throws URISyntaxException {
         LOG.debug("REST request to save RendezVous : {}", rendezVous);
         if (rendezVous.getId() != null) {
             throw new BadRequestAlertException("A new rendezVous cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        if (rendezVous.getDate() != null) {
+            java.time.LocalDate today = java.time.LocalDate.now();
+            if (rendezVous.getDate().isBefore(today)) {
+                throw new BadRequestAlertException("Un rendez-vous ne peut pas être dans le passé", ENTITY_NAME, "dateInPast");
+            }
+            if (rendezVous.getDate().isEqual(today) && rendezVous.getHeure() != null) {
+                try {
+                    java.time.LocalTime appointmentTime = java.time.LocalTime.parse(rendezVous.getHeure());
+                    if (appointmentTime.isBefore(java.time.LocalTime.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES))) {
+                        throw new BadRequestAlertException("L'heure du rendez-vous est déjà passée", ENTITY_NAME, "timeInPast");
+                    }
+                } catch (java.time.format.DateTimeParseException e) {
+                    // Ignore
+                }
+            }
+        }
         rendezVous = rendezVousService.save(rendezVous);
         return ResponseEntity.created(new URI("/api/rendez-vous/" + rendezVous.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, rendezVous.getId().toString()))
-            .body(rendezVous);
+                .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME,
+                        rendezVous.getId().toString()))
+                .body(rendezVous);
     }
 
     /**
      * {@code PUT  /rendez-vous/:id} : Updates an existing rendezVous.
      *
-     * @param id the id of the rendezVous to save.
+     * @param id         the id of the rendezVous to save.
      * @param rendezVous the rendezVous to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated rendezVous,
-     * or with status {@code 400 (Bad Request)} if the rendezVous is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the rendezVous couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the updated rendezVous,
+     *         or with status {@code 400 (Bad Request)} if the rendezVous is not
+     *         valid,
+     *         or with status {@code 500 (Internal Server Error)} if the rendezVous
+     *         couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
     public ResponseEntity<RendezVous> updateRendezVous(
-        @PathVariable(value = "id", required = false) final Long id,
-        @Valid @RequestBody RendezVous rendezVous
-    ) throws URISyntaxException {
+            @PathVariable(value = "id", required = false) final Long id,
+            @Valid @RequestBody RendezVous rendezVous) throws URISyntaxException {
         LOG.debug("REST request to update RendezVous : {}, {}", id, rendezVous);
         if (rendezVous.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -102,28 +123,50 @@ public class RendezVousResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        if (rendezVous.getDate() != null) {
+            java.time.LocalDate today = java.time.LocalDate.now();
+            if (rendezVous.getDate().isBefore(today)) {
+                throw new BadRequestAlertException("Un rendez-vous ne peut pas être dans le passé", ENTITY_NAME, "dateInPast");
+            }
+            if (rendezVous.getDate().isEqual(today) && rendezVous.getHeure() != null) {
+                try {
+                    java.time.LocalTime appointmentTime = java.time.LocalTime.parse(rendezVous.getHeure());
+                    if (appointmentTime.isBefore(java.time.LocalTime.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES))) {
+                        throw new BadRequestAlertException("L'heure du rendez-vous est déjà passée", ENTITY_NAME, "timeInPast");
+                    }
+                } catch (java.time.format.DateTimeParseException e) {
+                    // Ignore
+                }
+            }
+        }
+
         rendezVous = rendezVousService.update(rendezVous);
         return ResponseEntity.ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, rendezVous.getId().toString()))
-            .body(rendezVous);
+                .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME,
+                        rendezVous.getId().toString()))
+                .body(rendezVous);
     }
 
     /**
-     * {@code PATCH  /rendez-vous/:id} : Partial updates given fields of an existing rendezVous, field will ignore if it is null
+     * {@code PATCH  /rendez-vous/:id} : Partial updates given fields of an existing
+     * rendezVous, field will ignore if it is null
      *
-     * @param id the id of the rendezVous to save.
+     * @param id         the id of the rendezVous to save.
      * @param rendezVous the rendezVous to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated rendezVous,
-     * or with status {@code 400 (Bad Request)} if the rendezVous is not valid,
-     * or with status {@code 404 (Not Found)} if the rendezVous is not found,
-     * or with status {@code 500 (Internal Server Error)} if the rendezVous couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the updated rendezVous,
+     *         or with status {@code 400 (Bad Request)} if the rendezVous is not
+     *         valid,
+     *         or with status {@code 404 (Not Found)} if the rendezVous is not
+     *         found,
+     *         or with status {@code 500 (Internal Server Error)} if the rendezVous
+     *         couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<RendezVous> partialUpdateRendezVous(
-        @PathVariable(value = "id", required = false) final Long id,
-        @NotNull @RequestBody RendezVous rendezVous
-    ) throws URISyntaxException {
+            @PathVariable(value = "id", required = false) final Long id,
+            @NotNull @RequestBody RendezVous rendezVous) throws URISyntaxException {
         LOG.debug("REST request to partial update RendezVous partially : {}, {}", id, rendezVous);
         if (rendezVous.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -137,11 +180,29 @@ public class RendezVousResource {
         }
 
         Optional<RendezVous> result = rendezVousService.partialUpdate(rendezVous);
+        if (result.isPresent()) {
+            RendezVous updated = result.get();
+            if (updated.getDate() != null) {
+                java.time.LocalDate today = java.time.LocalDate.now();
+                if (updated.getDate().isBefore(today)) {
+                    throw new BadRequestAlertException("Un rendez-vous ne peut pas être dans le passé", ENTITY_NAME, "dateInPast");
+                }
+                if (updated.getDate().isEqual(today) && updated.getHeure() != null) {
+                    try {
+                        java.time.LocalTime appointmentTime = java.time.LocalTime.parse(updated.getHeure());
+                        if (appointmentTime.isBefore(java.time.LocalTime.now().truncatedTo(java.time.temporal.ChronoUnit.MINUTES))) {
+                            throw new BadRequestAlertException("L'heure du rendez-vous est déjà passée", ENTITY_NAME, "timeInPast");
+                        }
+                    } catch (java.time.format.DateTimeParseException e) {
+                        // Ignore
+                    }
+                }
+            }
+        }
 
         return ResponseUtil.wrapOrNotFound(
-            result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, rendezVous.getId().toString())
-        );
+                result,
+                HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, rendezVous.getId().toString()));
     }
 
     /**
@@ -149,17 +210,18 @@ public class RendezVousResource {
      *
      * @param pageable the pagination information.
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Rendez Vous in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list
+     *         of Rendez Vous in body.
      */
     @GetMapping("")
     public ResponseEntity<List<RendezVous>> getAllRendezVouses(
-        RendezVousCriteria criteria,
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable
-    ) {
+            RendezVousCriteria criteria,
+            @org.springdoc.core.annotations.ParameterObject Pageable pageable) {
         LOG.debug("REST request to get RendezVouses by criteria: {}", criteria);
 
         Page<RendezVous> page = rendezVousQueryService.findByCriteria(criteria, pageable);
-        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        HttpHeaders headers = PaginationUtil
+                .generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
@@ -167,7 +229,8 @@ public class RendezVousResource {
      * {@code GET  /rendez-vous/count} : count all the rendezVouses.
      *
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count
+     *         in body.
      */
     @GetMapping("/count")
     public ResponseEntity<Long> countRendezVouses(RendezVousCriteria criteria) {
@@ -179,7 +242,8 @@ public class RendezVousResource {
      * {@code GET  /rendez-vous/:id} : get the "id" rendezVous.
      *
      * @param id the id of the rendezVous to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the rendezVous, or with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the rendezVous, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
     public ResponseEntity<RendezVous> getRendezVous(@PathVariable("id") Long id) {
@@ -199,7 +263,8 @@ public class RendezVousResource {
         LOG.debug("REST request to delete RendezVous : {}", id);
         rendezVousService.delete(id);
         return ResponseEntity.noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
-            .build();
+                .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
+                .build();
     }
+
 }

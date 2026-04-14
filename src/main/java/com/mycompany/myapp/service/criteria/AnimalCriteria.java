@@ -30,6 +30,8 @@ public class AnimalCriteria implements Serializable, Criteria {
 
     private StringFilter espece;
 
+    private StringFilter query;
+
     private LocalDateFilter dateNaissance;
 
     private DoubleFilter poids;
@@ -44,6 +46,7 @@ public class AnimalCriteria implements Serializable, Criteria {
         this.id = other.optionalId().map(LongFilter::copy).orElse(null);
         this.nom = other.optionalNom().map(StringFilter::copy).orElse(null);
         this.espece = other.optionalEspece().map(StringFilter::copy).orElse(null);
+        this.query = other.optionalQuery().map(StringFilter::copy).orElse(null);
         this.dateNaissance = other.optionalDateNaissance().map(LocalDateFilter::copy).orElse(null);
         this.poids = other.optionalPoids().map(DoubleFilter::copy).orElse(null);
         this.clientId = other.optionalClientId().map(LongFilter::copy).orElse(null);
@@ -110,6 +113,25 @@ public class AnimalCriteria implements Serializable, Criteria {
 
     public void setEspece(StringFilter espece) {
         this.espece = espece;
+    }
+
+    public StringFilter getQuery() {
+        return query;
+    }
+
+    public Optional<StringFilter> optionalQuery() {
+        return Optional.ofNullable(query);
+    }
+
+    public StringFilter query() {
+        if (query == null) {
+            setQuery(new StringFilter());
+        }
+        return query;
+    }
+
+    public void setQuery(StringFilter query) {
+        this.query = query;
     }
 
     public LocalDateFilter getDateNaissance() {
@@ -201,6 +223,7 @@ public class AnimalCriteria implements Serializable, Criteria {
             Objects.equals(id, that.id) &&
             Objects.equals(nom, that.nom) &&
             Objects.equals(espece, that.espece) &&
+            Objects.equals(query, that.query) &&
             Objects.equals(dateNaissance, that.dateNaissance) &&
             Objects.equals(poids, that.poids) &&
             Objects.equals(clientId, that.clientId) &&
@@ -210,7 +233,7 @@ public class AnimalCriteria implements Serializable, Criteria {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nom, espece, dateNaissance, poids, clientId, distinct);
+        return Objects.hash(id, nom, espece, query, dateNaissance, poids, clientId, distinct);
     }
 
     // prettier-ignore
@@ -220,6 +243,7 @@ public class AnimalCriteria implements Serializable, Criteria {
             optionalId().map(f -> "id=" + f + ", ").orElse("") +
             optionalNom().map(f -> "nom=" + f + ", ").orElse("") +
             optionalEspece().map(f -> "espece=" + f + ", ").orElse("") +
+            optionalQuery().map(f -> "query=" + f + ", ").orElse("") +
             optionalDateNaissance().map(f -> "dateNaissance=" + f + ", ").orElse("") +
             optionalPoids().map(f -> "poids=" + f + ", ").orElse("") +
             optionalClientId().map(f -> "clientId=" + f + ", ").orElse("") +

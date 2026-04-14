@@ -1,4 +1,4 @@
-import { HttpHeaders } from '@angular/common/http';
+import { HttpResponse, HttpHeaders } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -20,10 +20,10 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { RendezVousDeleteDialog } from '../delete/rendez-vous-delete-dialog';
 import { IRendezVous } from '../rendez-vous.model';
 import { RendezVousService } from '../service/rendez-vous.service';
-import {SearchComponent} from "../../../shared/search/search.component";
 
 @Component({
   selector: 'jhi-rendez-vous',
+  standalone: true,
   templateUrl: './rendez-vous.html',
     imports: [
         RouterLink,
@@ -37,7 +37,6 @@ import {SearchComponent} from "../../../shared/search/search.component";
         Filter,
         NgbPagination,
         ItemCount,
-        SearchComponent,
     ],
 })
 export class RendezVous implements OnInit {
@@ -50,11 +49,10 @@ export class RendezVous implements OnInit {
   readonly itemsPerPage = signal(ITEMS_PER_PAGE);
   readonly totalItems = signal(0);
   readonly page = signal(1);
+  readonly isLoading = signal(false);
 
   readonly router = inject(Router);
   protected readonly rendezVousService = inject(RendezVousService);
-  // eslint-disable-next-line @typescript-eslint/member-ordering
-  readonly isLoading = this.rendezVousService.rendezVousesResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
@@ -62,20 +60,23 @@ export class RendezVous implements OnInit {
 
   constructor() {
     effect(() => {
-      const headers = this.rendezVousService.rendezVousesResource.headers();
-      if (headers) {
-        this.fillComponentAttributesFromResponseHeader(headers);
+      const data = this.rendezVousService.rendezVouses();
+      if (data) {
+        untracked(() => this.rendezVouses.set(data));
       }
     });
+
     effect(() => {
-      this.rendezVouses.set(this.fillComponentAttributesFromResponseBody([...this.rendezVousService.rendezVouses()]));
+      const headers = this.rendezVousService.rendezVousesResource.headers();
+      if (headers) {
+        untracked(() => this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER))));
+      }
     });
 
     effect(() => {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
         untracked(() => {
-          // Only watch for filter changes. Other signals should be ignored.
           this.handleNavigation(1, this.sortState(), filterOptions);
         });
       }
@@ -96,13 +97,19 @@ export class RendezVous implements OnInit {
   delete(rendezVous: IRendezVous): void {
     const modalRef = this.modalService.open(RendezVousDeleteDialog, { size: 'lg', backdrop: 'static' });
     modalRef.componentInstance.rendezVous = rendezVous;
-    // unsubscribe not needed because closed completes on modal close
     modalRef.closed
       .pipe(
         filter(reason => reason === ITEM_DELETED_EVENT),
         tap(() => this.load()),
       )
       .subscribe();
+  }
+
+  filterByQuery(query: string): void {
+    this.filters.clear();
+    if (query && query.trim()) {
+      this.filters.addFilter('query.contains', query.trim());
+    }
   }
 
   load(): void {
@@ -124,18 +131,9 @@ export class RendezVous implements OnInit {
     this.filters.initializeFromParams(params);
   }
 
-  protected fillComponentAttributesFromResponseBody(data: IRendezVous[]): IRendezVous[] {
-    return data;
-  }
-
-  protected fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
-    this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
-  }
-
   protected queryBackend(): void {
-    const pageToLoad: number = this.page();
     const queryObject: any = {
-      page: pageToLoad - 1,
+      page: this.page() - 1,
       size: this.itemsPerPage(),
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
@@ -150,7 +148,7 @@ export class RendezVous implements OnInit {
     const queryParamsObj: any = {
       page,
       size: this.itemsPerPage(),
-      sort: this.sortService.buildSortParam(sortState),
+      sort: sortState ? this.sortService.buildSortParam(sortState) : undefined,
     };
 
     if (filterOptions) {
@@ -162,25 +160,6 @@ export class RendezVous implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
-    });
-  }
-  onSearch(term: string): void {
-    if (!term || term.length < 2) {
-      this.loadAll();
-      return;
-    }
-
-    this.rendezVousService
-      .query({
-        'nom.contains': term,
-        'prenom.contains': term,
-      })
-      .subscribe(res => (this.rendezVouses.set(res.body ?? [])))
-  }
-  loadAll(): void {
-    this.rendezVousService.query().subscribe({
-      next: res => (this.rendezVouses.set(res.body ?? [])),
-      error: err => console.error(err),
     });
   }
 }

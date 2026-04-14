@@ -34,6 +34,8 @@ public class MedecinCriteria implements Serializable, Criteria {
 
     private StringFilter email;
 
+    private StringFilter query;
+
     private LongFilter cliniqueId;
 
     private Boolean distinct;
@@ -46,6 +48,7 @@ public class MedecinCriteria implements Serializable, Criteria {
         this.prenom = other.optionalPrenom().map(StringFilter::copy).orElse(null);
         this.specialite = other.optionalSpecialite().map(StringFilter::copy).orElse(null);
         this.email = other.optionalEmail().map(StringFilter::copy).orElse(null);
+        this.query = other.optionalQuery().map(StringFilter::copy).orElse(null);
         this.cliniqueId = other.optionalCliniqueId().map(LongFilter::copy).orElse(null);
         this.distinct = other.distinct;
     }
@@ -150,6 +153,25 @@ public class MedecinCriteria implements Serializable, Criteria {
         this.email = email;
     }
 
+    public StringFilter getQuery() {
+        return query;
+    }
+
+    public Optional<StringFilter> optionalQuery() {
+        return Optional.ofNullable(query);
+    }
+
+    public StringFilter query() {
+        if (query == null) {
+            setQuery(new StringFilter());
+        }
+        return query;
+    }
+
+    public void setQuery(StringFilter query) {
+        this.query = query;
+    }
+
     public LongFilter getCliniqueId() {
         return cliniqueId;
     }
@@ -203,6 +225,7 @@ public class MedecinCriteria implements Serializable, Criteria {
             Objects.equals(prenom, that.prenom) &&
             Objects.equals(specialite, that.specialite) &&
             Objects.equals(email, that.email) &&
+            Objects.equals(query, that.query) &&
             Objects.equals(cliniqueId, that.cliniqueId) &&
             Objects.equals(distinct, that.distinct)
         );
@@ -210,7 +233,7 @@ public class MedecinCriteria implements Serializable, Criteria {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nom, prenom, specialite, email, cliniqueId, distinct);
+        return Objects.hash(id, nom, prenom, specialite, email, query, cliniqueId, distinct);
     }
 
     // prettier-ignore
@@ -222,6 +245,7 @@ public class MedecinCriteria implements Serializable, Criteria {
             optionalPrenom().map(f -> "prenom=" + f + ", ").orElse("") +
             optionalSpecialite().map(f -> "specialite=" + f + ", ").orElse("") +
             optionalEmail().map(f -> "email=" + f + ", ").orElse("") +
+            optionalQuery().map(f -> "query=" + f + ", ").orElse("") +
             optionalCliniqueId().map(f -> "cliniqueId=" + f + ", ").orElse("") +
             optionalDistinct().map(f -> "distinct=" + f + ", ").orElse("") +
         "}";

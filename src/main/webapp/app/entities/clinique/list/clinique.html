@@ -1,98 +1,88 @@
-<app-search (search)="onSearch($event)"></app-search>
+<div class="container-fluid">
+  <!-- Chargement -->
+  <div *ngIf="isLoading()" class="chargement">
+    <div class="spinner"></div> Chargement...
+  </div>
 
-<div>
+  <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <h2 id="page-heading" data-cy="CliniqueHeading" class="mb-0 text-primary fw-bold">
+      <fa-icon icon="hospital" class="me-2"></fa-icon> Gestion des Cliniques
+    </h2>
 
-  <h2 id="page-heading" data-cy="CliniqueHeading">
-    <span>Cliniques</span>
-
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+    <div class="d-flex justify-content-end align-items-center gap-2">
+      <button class="btn btn-outline-info shadow-sm" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span>Actualiser la liste</span>
+        <span class="d-none d-md-inline"> Actualiser la liste</span>
       </button>
 
       <button
         id="jh-create-entity"
         data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-clinique"
+        class="btn btn-primary shadow-sm jh-create-entity create-clinique"
         [routerLink]="['/clinique/new']"
       >
         <fa-icon icon="plus" />
-        <span>Créer une nouvelle Clinique</span>
+        <span class="d-none d-md-inline"> Créer une Clinique</span>
       </button>
     </div>
-  </h2>
+  </div>
 
   <jhi-alert-error />
-
   <jhi-alert />
 
-  <jhi-filter [filters]="filters" />
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body bg-light rounded py-3 px-4">
+      <div class="row align-items-center">
+        <div class="col-md-6 mb-3 mb-md-0">
+          <div class="input-group shadow-sm bg-white rounded">
+            <span class="input-group-text bg-transparent border-end-0">
+              <fa-icon icon="search" class="text-muted"></fa-icon>
+            </span>
+            <input type="text" class="form-control border-start-0 ps-0" 
+              placeholder="Recherche globale (Nom, Adresse...)"
+              (input)="filterByQuery($any($event.target).value)">
+          </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <jhi-filter [filters]="filters" />
+        </div>
+      </div>
+    </div>
+  </div>
 
-  @if (cliniques().length === 0) {
+  @if (cliniques().length === 0 && !isLoading()) {
     <div class="alert alert-warning" id="no-result">
-      <span>Aucun Clinique trouvé</span>
+      <span>Aucune Clinique trouvée</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
       <table class="table table-striped" aria-describedby="page-heading">
         <thead>
           <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
-              <div class="d-flex">
-                <span>ID</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="nom">
-              <div class="d-flex">
-                <span>Nom</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="adresse">
-              <div class="d-flex">
-                <span>Adresse</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="telephone">
-              <div class="d-flex">
-                <span>Telephone</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
+            <th scope="col" jhiSortBy="id"><span>ID</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="nom"><span>Nom</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="adresse"><span>Adresse</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="telephone"><span>Telephone</span> <fa-icon class="p-1" icon="sort" /></th>
             <th scope="col"></th>
           </tr>
         </thead>
         <tbody>
           @for (clinique of cliniques(); track trackId(clinique)) {
             <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['/clinique', clinique.id, 'view']">{{ clinique.id }}</a>
-              </td>
+              <td><a [routerLink]="['/clinique', clinique.id, 'view']">{{ clinique.id }}</a></td>
               <td>{{ clinique.nom }}</td>
               <td>{{ clinique.adresse }}</td>
               <td>{{ clinique.telephone }}</td>
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/clinique', clinique.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                  <a [routerLink]="['/clinique', clinique.id, 'view']" class="btn btn-info btn-sm">
                     <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline">Voir</span>
                   </a>
-
-                  <a [routerLink]="['/clinique', clinique.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                  <a [routerLink]="['/clinique', clinique.id, 'edit']" class="btn btn-primary btn-sm">
                     <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline">Editer</span>
                   </a>
-
-                  <button type="submit" (click)="delete(clinique)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                  <button type="submit" (click)="delete(clinique)" class="btn btn-danger btn-sm">
                     <fa-icon icon="times" />
-                    <span class="d-none d-md-inline">Supprimer</span>
                   </button>
                 </div>
               </td>
@@ -101,13 +91,11 @@
         </tbody>
       </table>
     </div>
-  }
-  @if (cliniques().length > 0) {
-    <div>
-      <div class="d-flex justify-content-center">
+
+    @if (cliniques().length > 0) {
+      <div class="d-flex justify-content-center mt-3">
         <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
       </div>
-
       <div class="d-flex justify-content-center">
         <ngb-pagination
           [collectionSize]="totalItems()"
@@ -119,6 +107,6 @@
           (pageChange)="navigateToPage($event)"
         />
       </div>
-    </div>
+    }
   }
 </div>

@@ -14,8 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
 
 /**
- * Service for executing complex queries for {@link Clinique} entities in the database.
- * The main input is a {@link CliniqueCriteria} which gets converted to {@link Specification},
+ * Service for executing complex queries for {@link Clinique} entities in the
+ * database.
+ * The main input is a {@link CliniqueCriteria} which gets converted to
+ * {@link Specification},
  * in a way that all the filters must apply.
  * It returns a {@link Page} of {@link Clinique} which fulfills the criteria.
  */
@@ -32,9 +34,12 @@ public class CliniqueQueryService extends QueryService<Clinique> {
     }
 
     /**
-     * Return a {@link Page} of {@link Clinique} which matches the criteria from the database.
-     * @param criteria The object which holds all the filters, which the entities should match.
-     * @param page The page, which should be returned.
+     * Return a {@link Page} of {@link Clinique} which matches the criteria from the
+     * database.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
+     * @param page     The page, which should be returned.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
@@ -46,7 +51,9 @@ public class CliniqueQueryService extends QueryService<Clinique> {
 
     /**
      * Return the number of matching entities in the database.
-     * @param criteria The object which holds all the filters, which the entities should match.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
@@ -58,7 +65,9 @@ public class CliniqueQueryService extends QueryService<Clinique> {
 
     /**
      * Function to convert {@link CliniqueCriteria} to a {@link Specification}
-     * @param criteria The object which holds all the filters, which the entities should match.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
      * @return the matching {@link Specification} of the entity.
      */
     protected Specification<Clinique> createSpecification(CliniqueCriteria criteria) {
@@ -66,12 +75,21 @@ public class CliniqueQueryService extends QueryService<Clinique> {
         if (criteria != null) {
             // This has to be called first, because the distinct method returns null
             specification = Specification.allOf(
-                Boolean.TRUE.equals(criteria.getDistinct()) ? distinct(criteria.getDistinct()) : Specification.unrestricted(),
-                buildRangeSpecification(criteria.getId(), Clinique_.id),
-                buildStringSpecification(criteria.getNom(), Clinique_.nom),
-                buildStringSpecification(criteria.getAdresse(), Clinique_.adresse),
-                buildStringSpecification(criteria.getTelephone(), Clinique_.telephone)
-            );
+                    Boolean.TRUE.equals(criteria.getDistinct()) ? distinct(criteria.getDistinct())
+                            : Specification.unrestricted(),
+                    buildRangeSpecification(criteria.getId(), Clinique_.id),
+                    buildStringSpecification(criteria.getNom(), Clinique_.nom),
+                    buildStringSpecification(criteria.getAdresse(), Clinique_.adresse),
+                    buildStringSpecification(criteria.getTelephone(), Clinique_.telephone));
+
+            // Recherche globale (Pattern Specification JHipster)
+            if (criteria.getQuery() != null) {
+                specification = specification.and(
+                    Specification.where(buildStringSpecification(criteria.getQuery(), Clinique_.nom))
+                        .or(buildStringSpecification(criteria.getQuery(), Clinique_.adresse))
+                        .or(buildStringSpecification(criteria.getQuery(), Clinique_.telephone))
+                );
+            }
         }
         return specification;
     }

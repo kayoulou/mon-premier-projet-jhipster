@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import dayjs from 'dayjs/esm';
 
 import { IRendezVous, NewRendezVous } from '../rendez-vous.model';
 
@@ -44,10 +45,43 @@ export class RendezVousFormService {
         },
       ),
       date: new FormControl(rendezVousRawValue.date, {
-        validators: [Validators.required],
+        validators: [
+          Validators.required,
+          control => {
+            if (control.value) {
+              const selectedDate = dayjs(control.value);
+              const today = dayjs().startOf('day');
+              if (selectedDate.isBefore(today)) {
+                return { dateInPast: true };
+              }
+            }
+            return null;
+          },
+        ],
       }),
       heure: new FormControl(rendezVousRawValue.heure, {
-        validators: [Validators.required],
+        validators: [
+          Validators.required,
+          control => {
+            if (control.value && control.parent) {
+              const dateControl = control.parent.get('date');
+              if (dateControl?.value) {
+                const selectedDate = dayjs(dateControl.value);
+                const today = dayjs().startOf('day');
+                if (selectedDate.isSame(today, 'day')) {
+                  const [h, m] = control.value.split(':').map(Number);
+                  if (!isNaN(h) && !isNaN(m)) {
+                    const appointmentTime = dayjs().hour(h).minute(m).second(0);
+                    if (appointmentTime.isBefore(dayjs())) {
+                      return { timeInPast: true };
+                    }
+                  }
+                }
+              }
+            }
+            return null;
+          },
+        ],
       }),
       motif: new FormControl(rendezVousRawValue.motif),
       animal: new FormControl(rendezVousRawValue.animal, {

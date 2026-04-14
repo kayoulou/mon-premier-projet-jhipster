@@ -1,18 +1,20 @@
-<div>
-  <h2 id="page-heading" data-cy="UserManagementHeading">
-    <span>Utilisateurs</span>
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <h2 id="page-heading" data-cy="UserManagementHeading" class="mb-0 text-primary fw-bold">
+      <fa-icon icon="users-cog" class="me-2"></fa-icon> Gestion des Utilisateurs
+    </h2>
 
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="loadAll()" [disabled]="isLoading()">
+    <div class="d-flex justify-content-end align-items-center gap-2">
+      <button class="btn btn-outline-info shadow-sm" (click)="loadAll()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span>Actualiser la liste</span>
+        <span class="d-none d-md-inline"> Actualiser la liste</span>
       </button>
-      <button class="btn btn-primary jh-create-entity" [routerLink]="['./new']" data-cy="entityCreateButton">
+      <button class="btn btn-primary shadow-sm jh-create-entity" [routerLink]="['./new']" data-cy="entityCreateButton">
         <fa-icon icon="plus" />
-        <span>Créer un nouvel utilisateur</span>
+        <span class="d-none d-md-inline"> Créer un Utilisateur</span>
       </button>
     </div>
-  </h2>
+  </div>
 
   <jhi-alert-error />
 
@@ -74,7 +76,6 @@
                     data-cy="entityDetailsButton"
                   >
                     <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline">Voir</span>
                   </button>
 
                   <button
@@ -85,7 +86,6 @@
                     data-cy="entityEditButton"
                   >
                     <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline">Editer</span>
                   </button>
 
                   <button
@@ -96,7 +96,6 @@
                     [disabled]="!currentAccount() || currentAccount()?.login === userManagement.login"
                   >
                     <fa-icon icon="times" />
-                    <span class="d-none d-md-inline">Supprimer</span>
                   </button>
                 </div>
               </td>

@@ -29,6 +29,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import tech.jhipster.web.util.PaginationUtil;
+
 /**
  * REST controller for managing {@link com.mycompany.myapp.domain.Client}.
  */
@@ -49,7 +50,8 @@ public class ClientResource {
 
     private final ClientQueryService clientQueryService;
 
-    public ClientResource(ClientService clientService, ClientRepository clientRepository, ClientQueryService clientQueryService) {
+    public ClientResource(ClientService clientService, ClientRepository clientRepository,
+            ClientQueryService clientQueryService) {
         this.clientService = clientService;
         this.clientRepository = clientRepository;
         this.clientQueryService = clientQueryService;
@@ -59,7 +61,9 @@ public class ClientResource {
      * {@code POST  /clients} : Create a new client.
      *
      * @param client the client to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new client, or with status {@code 400 (Bad Request)} if the client has already an ID.
+     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with
+     *         body the new client, or with status {@code 400 (Bad Request)} if the
+     *         client has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
@@ -70,25 +74,27 @@ public class ClientResource {
         }
         client = clientService.save(client);
         return ResponseEntity.created(new URI("/api/clients/" + client.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, client.getId().toString()))
-            .body(client);
+                .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME,
+                        client.getId().toString()))
+                .body(client);
     }
 
     /**
      * {@code PUT  /clients/:id} : Updates an existing client.
      *
-     * @param id the id of the client to save.
+     * @param id     the id of the client to save.
      * @param client the client to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated client,
-     * or with status {@code 400 (Bad Request)} if the client is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the client couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the updated client,
+     *         or with status {@code 400 (Bad Request)} if the client is not valid,
+     *         or with status {@code 500 (Internal Server Error)} if the client
+     *         couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
     public ResponseEntity<Client> updateClient(
-        @PathVariable(value = "id", required = false) final Long id,
-        @Valid @RequestBody Client client
-    ) throws URISyntaxException {
+            @PathVariable(value = "id", required = false) final Long id,
+            @Valid @RequestBody Client client) throws URISyntaxException {
         LOG.debug("REST request to update Client : {}, {}", id, client);
         if (client.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -103,26 +109,29 @@ public class ClientResource {
 
         client = clientService.update(client);
         return ResponseEntity.ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, client.getId().toString()))
-            .body(client);
+                .headers(HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME,
+                        client.getId().toString()))
+                .body(client);
     }
 
     /**
-     * {@code PATCH  /clients/:id} : Partial updates given fields of an existing client, field will ignore if it is null
+     * {@code PATCH  /clients/:id} : Partial updates given fields of an existing
+     * client, field will ignore if it is null
      *
-     * @param id the id of the client to save.
+     * @param id     the id of the client to save.
      * @param client the client to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated client,
-     * or with status {@code 400 (Bad Request)} if the client is not valid,
-     * or with status {@code 404 (Not Found)} if the client is not found,
-     * or with status {@code 500 (Internal Server Error)} if the client couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the updated client,
+     *         or with status {@code 400 (Bad Request)} if the client is not valid,
+     *         or with status {@code 404 (Not Found)} if the client is not found,
+     *         or with status {@code 500 (Internal Server Error)} if the client
+     *         couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<Client> partialUpdateClient(
-        @PathVariable(value = "id", required = false) final Long id,
-        @NotNull @RequestBody Client client
-    ) throws URISyntaxException {
+            @PathVariable(value = "id", required = false) final Long id,
+            @NotNull @RequestBody Client client) throws URISyntaxException {
         LOG.debug("REST request to partial update Client partially : {}, {}", id, client);
         if (client.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -138,9 +147,8 @@ public class ClientResource {
         Optional<Client> result = clientService.partialUpdate(client);
 
         return ResponseUtil.wrapOrNotFound(
-            result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, client.getId().toString())
-        );
+                result,
+                HeaderUtil.createEntityUpdateAlert(applicationName, false, ENTITY_NAME, client.getId().toString()));
     }
 
     /**
@@ -148,17 +156,18 @@ public class ClientResource {
      *
      * @param pageable the pagination information.
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of Clients in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list
+     *         of Clients in body.
      */
     @GetMapping("")
     public ResponseEntity<List<Client>> getAllClients(
-        ClientCriteria criteria,
-        @org.springdoc.core.annotations.ParameterObject Pageable pageable
-    ) {
+            ClientCriteria criteria,
+            @org.springdoc.core.annotations.ParameterObject Pageable pageable) {
         LOG.debug("REST request to get Clients by criteria: {}", criteria);
 
         Page<Client> page = clientQueryService.findByCriteria(criteria, pageable);
-        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        HttpHeaders headers = PaginationUtil
+                .generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
@@ -166,7 +175,8 @@ public class ClientResource {
      * {@code GET  /clients/count} : count all the clients.
      *
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count
+     *         in body.
      */
     @GetMapping("/count")
     public ResponseEntity<Long> countClients(ClientCriteria criteria) {
@@ -178,7 +188,8 @@ public class ClientResource {
      * {@code GET  /clients/:id} : get the "id" client.
      *
      * @param id the id of the client to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the client, or with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body
+     *         the client, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
     public ResponseEntity<Client> getClient(@PathVariable("id") Long id) {
@@ -198,25 +209,8 @@ public class ClientResource {
         LOG.debug("REST request to delete Client : {}", id);
         clientService.delete(id);
         return ResponseEntity.noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
-            .build();
+                .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
+                .build();
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<List<Client>> search(
-        @RequestParam String term,
-        @PageableDefault(size = 20) Pageable pageable
-    ) {
-        LOG.debug("REST request to search Clients : {}", term);
-
-        Page<Client> page = clientQueryService.search(term, pageable);
-
-        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(
-            ServletUriComponentsBuilder.fromCurrentRequest(), page
-        );
-
-        return ResponseEntity.ok()
-            .headers(headers)
-            .body(page.getContent());
-    }
 }

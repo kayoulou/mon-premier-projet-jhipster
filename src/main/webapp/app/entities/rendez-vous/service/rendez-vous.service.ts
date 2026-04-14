@@ -1,4 +1,4 @@
-import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams, HttpResponse, httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import dayjs from 'dayjs/esm';
@@ -119,6 +119,7 @@ export class RendezVousService extends RendezVousesService {
     }
     return rendezVousCollection;
   }
+
 
   protected convertValueFromClient<T extends IRendezVous | NewRendezVous | PartialUpdateRendezVous>(rendezVous: T): RestOf<T> {
     return {

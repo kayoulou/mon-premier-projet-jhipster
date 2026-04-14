@@ -32,6 +32,8 @@ public class CliniqueCriteria implements Serializable, Criteria {
 
     private StringFilter telephone;
 
+    private StringFilter query;
+
     private Boolean distinct;
 
     public CliniqueCriteria() {}
@@ -41,6 +43,7 @@ public class CliniqueCriteria implements Serializable, Criteria {
         this.nom = other.optionalNom().map(StringFilter::copy).orElse(null);
         this.adresse = other.optionalAdresse().map(StringFilter::copy).orElse(null);
         this.telephone = other.optionalTelephone().map(StringFilter::copy).orElse(null);
+        this.query = other.optionalQuery().map(StringFilter::copy).orElse(null);
         this.distinct = other.distinct;
     }
 
@@ -125,6 +128,25 @@ public class CliniqueCriteria implements Serializable, Criteria {
         this.telephone = telephone;
     }
 
+    public StringFilter getQuery() {
+        return query;
+    }
+
+    public Optional<StringFilter> optionalQuery() {
+        return Optional.ofNullable(query);
+    }
+
+    public StringFilter query() {
+        if (query == null) {
+            setQuery(new StringFilter());
+        }
+        return query;
+    }
+
+    public void setQuery(StringFilter query) {
+        this.query = query;
+    }
+
     public Boolean getDistinct() {
         return distinct;
     }
@@ -158,13 +180,14 @@ public class CliniqueCriteria implements Serializable, Criteria {
             Objects.equals(nom, that.nom) &&
             Objects.equals(adresse, that.adresse) &&
             Objects.equals(telephone, that.telephone) &&
+            Objects.equals(query, that.query) &&
             Objects.equals(distinct, that.distinct)
         );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, nom, adresse, telephone, distinct);
+        return Objects.hash(id, nom, adresse, telephone, query, distinct);
     }
 
     // prettier-ignore
@@ -175,6 +198,7 @@ public class CliniqueCriteria implements Serializable, Criteria {
             optionalNom().map(f -> "nom=" + f + ", ").orElse("") +
             optionalAdresse().map(f -> "adresse=" + f + ", ").orElse("") +
             optionalTelephone().map(f -> "telephone=" + f + ", ").orElse("") +
+            optionalQuery().map(f -> "query=" + f + ", ").orElse("") +
             optionalDistinct().map(f -> "distinct=" + f + ", ").orElse("") +
         "}";
     }

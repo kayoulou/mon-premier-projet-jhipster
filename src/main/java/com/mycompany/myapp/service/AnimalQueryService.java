@@ -15,8 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
 
 /**
- * Service for executing complex queries for {@link Animal} entities in the database.
- * The main input is a {@link AnimalCriteria} which gets converted to {@link Specification},
+ * Service for executing complex queries for {@link Animal} entities in the
+ * database.
+ * The main input is a {@link AnimalCriteria} which gets converted to
+ * {@link Specification},
  * in a way that all the filters must apply.
  * It returns a {@link Page} of {@link Animal} which fulfills the criteria.
  */
@@ -33,9 +35,12 @@ public class AnimalQueryService extends QueryService<Animal> {
     }
 
     /**
-     * Return a {@link Page} of {@link Animal} which matches the criteria from the database.
-     * @param criteria The object which holds all the filters, which the entities should match.
-     * @param page The page, which should be returned.
+     * Return a {@link Page} of {@link Animal} which matches the criteria from the
+     * database.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
+     * @param page     The page, which should be returned.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
@@ -47,7 +52,9 @@ public class AnimalQueryService extends QueryService<Animal> {
 
     /**
      * Return the number of matching entities in the database.
-     * @param criteria The object which holds all the filters, which the entities should match.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
@@ -59,7 +66,9 @@ public class AnimalQueryService extends QueryService<Animal> {
 
     /**
      * Function to convert {@link AnimalCriteria} to a {@link Specification}
-     * @param criteria The object which holds all the filters, which the entities should match.
+     * 
+     * @param criteria The object which holds all the filters, which the entities
+     *                 should match.
      * @return the matching {@link Specification} of the entity.
      */
     protected Specification<Animal> createSpecification(AnimalCriteria criteria) {
@@ -67,14 +76,23 @@ public class AnimalQueryService extends QueryService<Animal> {
         if (criteria != null) {
             // This has to be called first, because the distinct method returns null
             specification = Specification.allOf(
-                Boolean.TRUE.equals(criteria.getDistinct()) ? distinct(criteria.getDistinct()) : Specification.unrestricted(),
-                buildRangeSpecification(criteria.getId(), Animal_.id),
-                buildStringSpecification(criteria.getNom(), Animal_.nom),
-                buildStringSpecification(criteria.getEspece(), Animal_.espece),
-                buildRangeSpecification(criteria.getDateNaissance(), Animal_.dateNaissance),
-                buildRangeSpecification(criteria.getPoids(), Animal_.poids),
-                buildSpecification(criteria.getClientId(), root -> root.join(Animal_.client, JoinType.LEFT).get(Client_.id))
-            );
+                    Boolean.TRUE.equals(criteria.getDistinct()) ? distinct(criteria.getDistinct())
+                            : Specification.unrestricted(),
+                    buildRangeSpecification(criteria.getId(), Animal_.id),
+                    buildStringSpecification(criteria.getNom(), Animal_.nom),
+                    buildStringSpecification(criteria.getEspece(), Animal_.espece),
+                    buildRangeSpecification(criteria.getDateNaissance(), Animal_.dateNaissance),
+                    buildRangeSpecification(criteria.getPoids(), Animal_.poids),
+                    buildSpecification(criteria.getClientId(),
+                            root -> root.join(Animal_.client, JoinType.LEFT).get(Client_.id)));
+
+            // Recherche globale (exploitant les spécifications JHipster)
+            if (criteria.getQuery() != null) {
+                specification = specification.and(
+                    Specification.where(buildStringSpecification(criteria.getQuery(), Animal_.nom))
+                        .or(buildStringSpecification(criteria.getQuery(), Animal_.espece))
+                );
+            }
         }
         return specification;
     }

@@ -1,193 +1,104 @@
-
-<!-- Barre de recherche -->
-<div class="recherche-barre">
-  <div class="recherche-input-wrap">
-    <span class="recherche-icon">🔍</span>
-    <input
-      type="text"
-      [value]="termRecherche"
-      (input)="onSearch($any($event.target).value)"
-      placeholder="Rechercher par nom, prénom, adresse, téléphone..."
-      class="recherche-input"
-    />
-    <button
-      *ngIf="termRecherche"
-      class="recherche-effacer"
-      (click)="onSearch('')">
-      ✕
-    </button>
+<div class="container-fluid">
+  <!-- Chargement -->
+  <div *ngIf="isLoading()" class="chargement">
+    <div class="spinner"></div> Chargement...
   </div>
-  <span class="recherche-total">
-    {{ totalItems() }} résultat{{ totalItems() > 1 ? 's' : '' }}
-  </span>
-</div>
-
-<!-- Chargement -->
-<div *ngIf="chargement()" class="chargement">
-  <div class="spinner"></div> Chargement...
-</div>
-
-<!-- Aucun résultat -->
-<div *ngIf="!chargement() && clients().length === 0" class="vide">
-  <p> Aucun client trouvé
-    <span *ngIf="termRecherche"> pour "{{ termRecherche }}"</span>
-  </p>
-</div>
-
-<!-- Liste des clients -->
-<table *ngIf="!chargement() && clients().length > 0">
-  <thead>
-  <tr>
-    <th>Nom</th>
-    <th>Prénom</th>
-    <th>Téléphone</th>
-    <th>Adresse</th>
-    <th>Actions</th>
-  </tr>
-  </thead>
-  <tbody>
-  <!-- ✅ @for avec Signal : clients() avec parenthèses -->
-    @for (client of clients(); track client.id) {
-      <tr>
-        <td>{{ client.nom }}</td>
-        <td>{{ client.prenom }}</td>
-        <td>{{ client.telephone }}</td>
-        <td>{{ client.adresse }}</td>
-        <td>
-          <a [routerLink]="['/client', client.id, 'view']">👁</a>
-          <a [routerLink]="['/client', client.id, 'edit']">✏️</a>
-        </td>
-      </tr>
-    }
-  </tbody>
-</table>
 
 
-  <h2 id="page-heading" data-cy="ClientHeading">
-    <span>Clients</span>
+  <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <h2 id="page-heading" data-cy="ClientHeading" class="mb-0 text-primary fw-bold">
+      <fa-icon icon="users" class="me-2"></fa-icon> Gestion des Clients
+    </h2>
 
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+    <div class="d-flex justify-content-end align-items-center gap-2">
+      <button class="btn btn-outline-info shadow-sm" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span>Actualiser la liste</span>
+        <span class="d-none d-md-inline"> Actualiser la liste</span>
       </button>
 
-      <button
-        id="jh-create-entity"
-        data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-client"
-        [routerLink]="['/client/new']"
-      >
+      <button id="jh-create-entity" data-cy="entityCreateButton" class="btn btn-primary shadow-sm jh-create-entity create-client"
+        [routerLink]="['/client/new']">
         <fa-icon icon="plus" />
-        <span>Créer un nouveau Client</span>
+        <span class="d-none d-md-inline"> Créer un Client</span>
       </button>
     </div>
-  </h2>
+  </div>
 
   <jhi-alert-error />
-
   <jhi-alert />
 
-  <jhi-filter [filters]="filters" />
-
-  @if (clients().length === 0) {
-    <div class="alert alert-warning" id="no-result">
-      <span>Aucun Client trouvé</span>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body bg-light rounded py-3 px-4">
+      <div class="row align-items-center">
+        <div class="col-md-6 mb-3 mb-md-0">
+          <div class="input-group shadow-sm bg-white rounded">
+            <span class="input-group-text bg-transparent border-end-0">
+              <fa-icon icon="search" class="text-muted"></fa-icon>
+            </span>
+            <input type="text" class="form-control border-start-0 ps-0" 
+              placeholder="Recherche globale (Nom, Adresse...)"
+              (input)="filterByQuery($any($event.target).value)">
+          </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <jhi-filter [filters]="filters" />
+        </div>
+      </div>
     </div>
+  </div>
+
+  @if (clients().length === 0 && !isLoading()) {
+  <div class="alert alert-warning" id="no-result">
+    <span>Aucun Client trouvé</span>
+  </div>
   } @else {
-    <div class="table-responsive table-entities" id="entities">
-      <table class="table table-striped" aria-describedby="page-heading">
-        <thead>
-          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
-              <div class="d-flex">
-                <span>ID</span>
+  <div class="table-responsive table-entities" id="entities">
+    <table class="table table-striped" aria-describedby="page-heading">
+      <thead>
+        <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+          <th scope="col" jhiSortBy="id"><span>ID</span> <fa-icon class="p-1" icon="sort" /></th>
+          <th scope="col" jhiSortBy="nom"><span>Nom</span> <fa-icon class="p-1" icon="sort" /></th>
+          <th scope="col" jhiSortBy="prenom"><span>Prenom</span> <fa-icon class="p-1" icon="sort" /></th>
+          <th scope="col" jhiSortBy="adresse"><span>Adresse</span> <fa-icon class="p-1" icon="sort" /></th>
+          <th scope="col" jhiSortBy="telephone"><span>Telephone</span> <fa-icon class="p-1" icon="sort" /></th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (client of clients(); track trackId(client)) {
+        <tr data-cy="entityTable">
+          <td><a [routerLink]="['/client', client.id, 'view']">{{ client.id }}</a></td>
+          <td>{{ client.nom }}</td>
+          <td>{{ client.prenom }}</td>
+          <td>{{ client.adresse }}</td>
+          <td>{{ client.telephone }}</td>
+          <td class="text-end">
+            <div class="btn-group">
+              <a [routerLink]="['/client', client.id, 'view']" class="btn btn-info btn-sm">
+                <fa-icon icon="eye" />
+              </a>
+              <a [routerLink]="['/client', client.id, 'edit']" class="btn btn-primary btn-sm">
+                <fa-icon icon="pencil-alt" />
+              </a>
+              <button type="submit" (click)="delete(client)" class="btn btn-danger btn-sm">
+                <fa-icon icon="times" />
+              </button>
+            </div>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="nom">
-              <div class="d-flex">
-                <span>Nom</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="prenom">
-              <div class="d-flex">
-                <span>Prenom</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="adresse">
-              <div class="d-flex">
-                <span>Adresse</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="telephone">
-              <div class="d-flex">
-                <span>Telephone</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (client of clients(); track trackId(client)) {
-            <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['/client', client.id, 'view']">{{ client.id }}</a>
-              </td>
-              <td>{{ client.nom }}</td>
-              <td>{{ client.prenom }}</td>
-              <td>{{ client.adresse }}</td>
-              <td>{{ client.telephone }}</td>
-              <td class="text-end">
-                <div class="btn-group">
-                  <a [routerLink]="['/client', client.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
-                    <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline">Voir</span>
-                  </a>
-
-                  <a [routerLink]="['/client', client.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline">Editer</span>
-                  </a>
-
-                  <button type="submit" (click)="delete(client)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
-                    <fa-icon icon="times" />
-                    <span class="d-none d-md-inline">Supprimer</span>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
   @if (clients().length > 0) {
-    <div>
-      <div class="d-flex justify-content-center">
-        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
-      </div>
-
-      <div class="d-flex justify-content-center">
-        <ngb-pagination
-          [collectionSize]="totalItems()"
-          [page]="page()"
-          [pageSize]="itemsPerPage()"
-          [maxSize]="5"
-          [rotate]="true"
-          [boundaryLinks]="true"
-          (pageChange)="navigateToPage($event)"
-        />
-      </div>
-    </div>
-}
-
+  <div class="d-flex justify-content-center mt-3">
+    <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+  </div>
+  <div class="d-flex justify-content-center">
+    <ngb-pagination [collectionSize]="totalItems()" [page]="page()" [pageSize]="itemsPerPage()" [maxSize]="5"
+      [rotate]="true" [boundaryLinks]="true" (pageChange)="navigateToPage($event)" />
+  </div>
+  }
+  }
+</div>

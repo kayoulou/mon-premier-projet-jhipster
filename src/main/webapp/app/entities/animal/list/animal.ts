@@ -1,5 +1,5 @@
-import { HttpHeaders } from '@angular/common/http';
-import { Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
+import { HttpHeaders, HttpResponse } from '@angular/common/http';
+import { Component, OnInit, OnDestroy, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
@@ -7,7 +7,7 @@ import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/rou
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { Subscription, combineLatest, filter, tap } from 'rxjs';
+import { Subscription, combineLatest, filter, tap, Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { DEFAULT_SORT_DATA, ITEM_DELETED_EVENT, SORT } from 'app/config/navigation.constants';
 import { ITEMS_PER_PAGE, PAGE_HEADER, TOTAL_COUNT_RESPONSE_HEADER } from 'app/config/pagination.constants';
@@ -20,41 +20,41 @@ import { SortByDirective, SortDirective, SortService, type SortState, sortStateS
 import { IAnimal } from '../animal.model';
 import { AnimalDeleteDialog } from '../delete/animal-delete-dialog';
 import { AnimalService } from '../service/animal.service';
-import {SearchComponent} from "../../../shared/search/search.component";
 
 @Component({
   selector: 'jhi-animal',
+  standalone: true,
   templateUrl: './animal.html',
-    imports: [
-        RouterLink,
-        FormsModule,
-        FontAwesomeModule,
-        AlertError,
-        Alert,
-        SortDirective,
-        SortByDirective,
-        FormatMediumDatePipe,
-        Filter,
-        NgbPagination,
-        ItemCount,
-        SearchComponent,
-    ],
+  imports: [
+    RouterLink,
+    FormsModule,
+    FontAwesomeModule,
+    AlertError,
+    Alert,
+    SortDirective,
+    SortByDirective,
+    FormatMediumDatePipe,
+    Filter,
+    NgbPagination,
+    ItemCount,
+  ],
 })
-export class Animal implements OnInit {
+export class Animal implements OnInit, OnDestroy {
   subscription: Subscription | null = null;
+  chargement = signal(true);
+
+  // Signals pour les données
   readonly animals = signal<IAnimal[]>([]);
+  readonly totalItems = signal(0);
+  readonly page = signal(1);
+  readonly itemsPerPage = signal(ITEMS_PER_PAGE);
+  readonly isLoading = signal(false);
 
   sortState = sortStateSignal({});
   filters: IFilterOptions = new FilterOptions();
 
-  readonly itemsPerPage = signal(ITEMS_PER_PAGE);
-  readonly totalItems = signal(0);
-  readonly page = signal(1);
-
   readonly router = inject(Router);
   protected readonly animalService = inject(AnimalService);
-  // eslint-disable-next-line @typescript-eslint/member-ordering
-  readonly isLoading = this.animalService.animalsResource.isLoading;
   protected readonly activatedRoute = inject(ActivatedRoute);
   protected readonly sortService = inject(SortService);
   protected readonly filterOptions = toSignal(this.filters.filterChanges);
@@ -62,51 +62,79 @@ export class Animal implements OnInit {
 
   constructor() {
     effect(() => {
-      const headers = this.animalService.animalsResource.headers();
-      if (headers) {
-        this.fillComponentAttributesFromResponseHeader(headers);
+      const data = this.animalService.animals();
+      if (data) {
+        untracked(() => this.animals.set(data));
       }
     });
+
     effect(() => {
-      this.animals.set(this.fillComponentAttributesFromResponseBody([...this.animalService.animals()]));
+      const headers = this.animalService.animalsResource.headers();
+      if (headers) {
+        untracked(() => this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER))));
+      }
     });
 
     effect(() => {
       const filterOptions = this.filterOptions();
       if (filterOptions) {
         untracked(() => {
-          // Only watch for filter changes. Other signals should be ignored.
           this.handleNavigation(1, this.sortState(), filterOptions);
         });
       }
     });
   }
 
-  trackId = (item: IAnimal): number => this.animalService.getAnimalIdentifier(item);
-
   ngOnInit(): void {
     this.subscription = combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data])
       .pipe(
         tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
-        tap(() => this.load()),
+        tap(() => this.load())
       )
       .subscribe();
   }
 
-  delete(animal: IAnimal): void {
-    const modalRef = this.modalService.open(AnimalDeleteDialog, {size: 'lg', backdrop: 'static'});
-    modalRef.componentInstance.animal = animal;
-    // unsubscribe not needed because closed completes on modal close
-    modalRef.closed
-      .pipe(
-        filter(reason => reason === ITEM_DELETED_EVENT),
-        tap(() => this.load()),
-      )
-      .subscribe();
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
+
+  filterByQuery(query: string): void {
+    this.filters.clear();
+    if (query && query.trim()) {
+      this.filters.addFilter('query.contains', query.trim());
+    }
   }
 
   load(): void {
     this.queryBackend();
+  }
+
+  protected queryBackend(): void {
+    const queryObject: any = {
+      page: this.page() - 1,
+      size: this.itemsPerPage(),
+      eagerload: true,
+      sort: this.sortService.buildSortParam(this.sortState()),
+    };
+    for (const filterOption of this.filters.filterOptions) {
+      queryObject[filterOption.name] = filterOption.values;
+    }
+    this.animalService.animalsParams.set(queryObject);
+  }
+
+  trackId = (item: IAnimal): number => this.animalService.getAnimalIdentifier(item);
+
+  delete(animal: IAnimal): void {
+    const modalRef = this.modalService.open(AnimalDeleteDialog, { size: 'lg', backdrop: 'static' });
+    modalRef.componentInstance.animal = animal;
+    modalRef.closed
+      .pipe(
+        filter(reason => reason === ITEM_DELETED_EVENT),
+        tap(() => this.load())
+      )
+      .subscribe();
   }
 
   navigateToWithComponentValues(event: SortState): void {
@@ -122,28 +150,6 @@ export class Animal implements OnInit {
     this.page.set(+(page ?? 1));
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
     this.filters.initializeFromParams(params);
-  }
-
-  protected fillComponentAttributesFromResponseBody(data: IAnimal[]): IAnimal[] {
-    return data;
-  }
-
-  protected fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
-    this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
-  }
-
-  protected queryBackend(): void {
-    const pageToLoad: number = this.page();
-    const queryObject: any = {
-      page: pageToLoad - 1,
-      size: this.itemsPerPage(),
-      eagerload: true,
-      sort: this.sortService.buildSortParam(this.sortState()),
-    };
-    for (const filterOption of this.filters.filterOptions) {
-      queryObject[filterOption.name] = filterOption.values;
-    }
-    this.animalService.animalsParams.set(queryObject);
   }
 
   protected handleNavigation(page: number, sortState: SortState, filterOptions?: IFilterOption[]): void {
@@ -162,27 +168,6 @@ export class Animal implements OnInit {
     this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
-    });
-  }
-
-  onSearch(term: string): void {
-    if (!term || term.length < 2) {
-      this.loadAll();
-      return;
-    }
-
-    this.animalService
-      .query({
-        'nom.contains': term,
-        'email.contains': term,
-      })
-      .subscribe(res => this.animals.set(res.body ?? []));
-  }
-
-  loadAll(): void {
-    this.animalService.query().subscribe({
-      next: res => (this.animals.set(res.body ?? [])),
-      error: err => console.error(err),
     });
   }
 }

@@ -1,136 +1,106 @@
-<app-search (search)="onSearch($event)"></app-search>
+<div class="container-fluid">
+  <!-- Chargement -->
+  <div *ngIf="isLoading()" class="chargement">
+    <div class="spinner"></div> Chargement...
+  </div>
 
-<div>
-  <h2 id="page-heading" data-cy="RendezVousHeading">
-    <span>RendezVouses</span>
+  <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <h2 id="page-heading" data-cy="RendezVousHeading" class="mb-0 text-primary fw-bold">
+      <fa-icon icon="calendar-alt" class="me-2"></fa-icon> Gestion des Rendez-vous
+    </h2>
 
-    <div class="d-flex justify-content-end">
-      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+    <div class="d-flex justify-content-end align-items-center gap-2">
+      <button class="btn btn-outline-info shadow-sm" (click)="load()" [disabled]="isLoading()">
         <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
-        <span>Actualiser la liste</span>
+        <span class="d-none d-md-inline"> Actualiser la liste</span>
       </button>
 
       <button
         id="jh-create-entity"
         data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-rendez-vous"
+        class="btn btn-primary shadow-sm jh-create-entity create-rendez-vous"
         [routerLink]="['/rendez-vous/new']"
       >
         <fa-icon icon="plus" />
-        <span>Créer un nouveau Rendez Vous</span>
+        <span class="d-none d-md-inline"> Créer un Rendez-vous</span>
       </button>
     </div>
-  </h2>
+  </div>
 
   <jhi-alert-error />
-
   <jhi-alert />
 
-  <jhi-filter [filters]="filters" />
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body bg-light rounded py-3 px-4">
+      <div class="row align-items-center">
+        <div class="col-md-6 mb-3 mb-md-0">
+          <div class="input-group shadow-sm bg-white rounded">
+            <span class="input-group-text bg-transparent border-end-0">
+              <fa-icon icon="search" class="text-muted"></fa-icon>
+            </span>
+            <input type="text" class="form-control border-start-0 ps-0" 
+              placeholder="Recherche globale (Motif, Animal, Médecin...)"
+              (input)="filterByQuery($any($event.target).value)">
+          </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <jhi-filter [filters]="filters" />
+        </div>
+      </div>
+    </div>
+  </div>
 
-  @if (rendezVouses().length === 0) {
+  @if (rendezVouses().length === 0 && !isLoading()) {
     <div class="alert alert-warning" id="no-result">
-      <span>Aucun Rendez Vous trouvé</span>
+      <span>Aucun Rendez-vous trouvé</span>
     </div>
   } @else {
     <div class="table-responsive table-entities" id="entities">
       <table class="table table-striped" aria-describedby="page-heading">
         <thead>
           <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
-            <th scope="col" jhiSortBy="id">
-              <div class="d-flex">
-                <span>ID</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="date">
-              <div class="d-flex">
-                <span>Date</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="heure">
-              <div class="d-flex">
-                <span>Heure</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="motif">
-              <div class="d-flex">
-                <span>Motif</span>
-
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="animal.nom">
-              <div class="d-flex">
-                <span>Animal</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="medecin.nom">
-              <div class="d-flex">
-                <span>Medecin</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
-            <th scope="col" jhiSortBy="clinique.nom">
-              <div class="d-flex">
-                <span>Clinique</span>
-                <fa-icon class="p-1" icon="sort" />
-              </div>
-            </th>
+            <th scope="col" jhiSortBy="id"><span>ID</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="date"><span>Date</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="heure"><span>Heure</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="motif"><span>Motif</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="animal.nom"><span>Animal</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="medecin.nom"><span>Medecin</span> <fa-icon class="p-1" icon="sort" /></th>
+            <th scope="col" jhiSortBy="clinique.nom"><span>Clinique</span> <fa-icon class="p-1" icon="sort" /></th>
             <th scope="col"></th>
           </tr>
         </thead>
         <tbody>
           @for (rendezVous of rendezVouses(); track trackId(rendezVous)) {
             <tr data-cy="entityTable">
-              <td>
-                <a [routerLink]="['/rendez-vous', rendezVous.id, 'view']">{{ rendezVous.id }}</a>
-              </td>
+              <td><a [routerLink]="['/rendez-vous', rendezVous.id, 'view']">{{ rendezVous.id }}</a></td>
               <td>{{ rendezVous.date | formatMediumDate }}</td>
               <td>{{ rendezVous.heure }}</td>
               <td>{{ rendezVous.motif }}</td>
               <td>
                 @if (rendezVous.animal) {
-                  <div>
-                    <a [routerLink]="['/animal', rendezVous.animal.id, 'view']">{{ rendezVous.animal.nom }}</a>
-                  </div>
+                  <a [routerLink]="['/animal', rendezVous.animal.id, 'view']">{{ rendezVous.animal.nom }}</a>
                 }
               </td>
               <td>
                 @if (rendezVous.medecin) {
-                  <div>
-                    <a [routerLink]="['/medecin', rendezVous.medecin.id, 'view']">{{ rendezVous.medecin.nom }}</a>
-                  </div>
+                  <a [routerLink]="['/medecin', rendezVous.medecin.id, 'view']">{{ rendezVous.medecin.nom }}</a>
                 }
               </td>
               <td>
                 @if (rendezVous.clinique) {
-                  <div>
-                    <a [routerLink]="['/clinique', rendezVous.clinique.id, 'view']">{{ rendezVous.clinique.nom }}</a>
-                  </div>
+                  <a [routerLink]="['/clinique', rendezVous.clinique.id, 'view']">{{ rendezVous.clinique.nom }}</a>
                 }
               </td>
               <td class="text-end">
                 <div class="btn-group">
-                  <a [routerLink]="['/rendez-vous', rendezVous.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                  <a [routerLink]="['/rendez-vous', rendezVous.id, 'view']" class="btn btn-info btn-sm">
                     <fa-icon icon="eye" />
-                    <span class="d-none d-md-inline">Voir</span>
                   </a>
-
-                  <a [routerLink]="['/rendez-vous', rendezVous.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                  <a [routerLink]="['/rendez-vous', rendezVous.id, 'edit']" class="btn btn-primary btn-sm">
                     <fa-icon icon="pencil-alt" />
-                    <span class="d-none d-md-inline">Editer</span>
                   </a>
-
-                  <button type="submit" (click)="delete(rendezVous)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                  <button type="submit" (click)="delete(rendezVous)" class="btn btn-danger btn-sm">
                     <fa-icon icon="times" />
-                    <span class="d-none d-md-inline">Supprimer</span>
                   </button>
                 </div>
               </td>
@@ -139,13 +109,11 @@
         </tbody>
       </table>
     </div>
-  }
-  @if (rendezVouses().length > 0) {
-    <div>
-      <div class="d-flex justify-content-center">
+
+    @if (rendezVouses().length > 0) {
+      <div class="d-flex justify-content-center mt-3">
         <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
       </div>
-
       <div class="d-flex justify-content-center">
         <ngb-pagination
           [collectionSize]="totalItems()"
@@ -157,6 +125,6 @@
           (pageChange)="navigateToPage($event)"
         />
       </div>
-    </div>
+    }
   }
 </div>
